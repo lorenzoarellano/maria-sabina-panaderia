@@ -1,0 +1,23 @@
+---
+import Layout from '../components/Layout.astro';
+---
+<Layout
+  title="María Sabina Panadería | Proveedor B2B de Pan Artesanal en Durango"
+  description="Panadería artesanal B2B y Dark Kitchen para restaurantes y distribuidores en Durango. Brioche, masa madre y roles de canela bajo pedido."
+>
+  <h1>María Sabina Panadería — Esqueleto de Arquitectura (Episodio 1)</h1>
+  <p>
+    Este proyecto implementa la arquitectura base en Astro SSR puro + TypeScript + PostgreSQL
+    antes de aplicar el Design System definitivo en el Episodio 2.
+  </p>
+  <section aria-labelledby="modules-title">
+    <h2 id="modules-title">Módulos del dominio</h2>
+    <ul>
+      <li><code>catalog</code>: Pan salado diario + pan dulce bajo pedido</li>
+      <li><code>orders</code>: Estrategias de precio y máquina de estados</li>
+      <li><code>production</code>: Corte diario 18:00 y hoja de horneado</li>
+      <li><code>remissions</code>: Notas de remisión foliadas</li>
+      <li><code>finances</code>: Control de gastos, ingresos y métricas</li>
+    </ul>
+  </section>
+</Layout>
