@@ -1,6 +1,6 @@
 # AGENTS.md — María Sabina Panadería
 
-This repository is governed by **Spec-Driven Development**, **Context Engineering**, and **Harness Engineering**. Read `docs/SPEC.md` before designing or modifying any module.
+This repository is governed by **Organic-Driven Development (ODD)**, **Context Engineering**, and **Harness Engineering**. Read `docs/SPEC.md` (and any active `odd/tasks/*.md` feature logbook) before designing or modifying any module.
 
 ## Stack Mandate (Non-Negotiable)
 
