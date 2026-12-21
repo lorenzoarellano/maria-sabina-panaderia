@@ -1,0 +1,20 @@
+{
+  "title": "María Sabina · Panadería",
+  "brief": "Portada pública de María Sabina Panadería con identidad oficial.",
+  "artboards": [
+    {
+      "file": "01-escritorio.html",
+      "width": 1440,
+      "height": 900,
+      "title": "Escritorio",
+      "tradeoff": "Portada de referencia a tamaño de escritorio."
+    },
+    {
+      "file": "02-movil.html",
+      "width": 390,
+      "height": 844,
+      "title": "Móvil",
+      "tradeoff": "La misma portada con navegación y composición móviles."
+    }
+  ]
+}
