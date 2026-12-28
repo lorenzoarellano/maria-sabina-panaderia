@@ -1,0 +1,27 @@
+---
+/** Aviso de cookies sin JS: el botón es un checkbox que oculta el aviso y el CSS pide guardar la cookie. */
+---
+<input type="checkbox" id="cookies-ok" class="sr-only" aria-label="Entendido: ocultar el aviso de cookies" />
+<aside class="aviso" aria-label="Aviso de cookies">
+  <p>
+    Usamos solo cookies necesarias para recordar tu modo claro u oscuro y este aviso. El mapa lo sirve OpenStreetMap.
+    <a href="/politica-de-cookies">Más información</a>.
+  </p>
+  <label for="cookies-ok" class="boton boton--chico" aria-hidden="true">Entendido</label>
+</aside>
+
+<style>
+  .aviso {
+    position: fixed; z-index: 80; left: 1rem; bottom: 1rem; width: min(100% - 2rem, 30rem);
+    display: flex; gap: 1rem; align-items: center; padding: 1rem 1rem 1rem 1.25rem;
+    background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    box-shadow: 0 24px 50px -20px rgb(28 25 23 / .45); font-size: .85rem; line-height: 1.5;
+    animation: aviso-entra .8s 1.2s var(--ease-out) both;
+    transition: opacity .45s, transform .45s var(--ease-out), display .45s allow-discrete, background-color .7s;
+  }
+  .aviso .boton { flex: none; }
+  :global(#cookies-ok:checked) + .aviso { opacity: 0; transform: translateY(1.5rem); display: none; }
+  :global(#cookies-ok:focus-visible) + .aviso .boton { outline: 3px solid var(--focus); outline-offset: 3px; }
+  @keyframes aviso-entra { from { opacity: 0; transform: translateY(1.5rem); } }
+  @media (max-width: 640px) { .aviso { bottom: 5.25rem; } }
+</style>

@@ -1,0 +1,240 @@
+---
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+import { whatsappUrl } from '../lib/whatsapp.ts';
+
+interface Props { oscuro: boolean }
+const { oscuro } = Astro.props;
+const enPortada = Astro.url.pathname === '/';
+const base = enPortada ? '' : '/';
+
+const enlaces = [
+  { href: `${base}#catalogo`, texto: 'Nuestro pan' },
+  { href: `${base}#proceso`, texto: 'Cómo pedir' },
+  { href: `${base}#historia`, texto: 'Historia' },
+  { href: `${base}#preguntas`, texto: 'Preguntas' },
+  { href: `${base}#contacto`, texto: 'Contacto' },
+];
+// Rótulo que cambia según la sección en pantalla (móvil y tableta). Nombre = línea de tiempo en el CSS global.
+const rotulos = [
+  ['--s-catalogo', 'Nuestro pan'], ['--s-proceso', 'Cómo pedir'], ['--s-historia', 'Historia'], ['--s-oficio', 'Calidad'],
+  ['--s-preguntas', 'Preguntas'], ['--s-esencia', 'Esencia'], ['--s-contacto', 'Contacto'], ['--s-pie', 'Panadería · Durango'],
+] as const;
+const lineaDe = (href: string) => `--s-${href.split('#')[1]}`;
+---
+<header class={`nav ${enPortada ? 'nav--portada' : ''}`}>
+  <div class="nav__barra">
+    {enPortada && <span class="nav__brasa" aria-hidden="true"></span>}
+    <a class="nav__marca" href="/" aria-label="María Sabina Panadería, inicio">
+      <Logo tamano={46} clase="nav__camafeo" siempreOscuro />
+      <span class="nav__nombre">
+        <span class="nav__titulo">MARÍA SABINA</span>
+        <span class="nav__sub">
+          <span class="nav__lema">PANADERÍA · DURANGO</span>
+          {enPortada && rotulos.map(([t, texto]) => <span class="nav__rotulo" style={`animation-timeline:${t}`} aria-hidden="true">{texto}</span>)}
+        </span>
+      </span>
+    </a>
+
+    <nav class="nav__enlaces" aria-label="Principal">
+      <ul>{enlaces.map((e) => <li><a href={e.href}>{enPortada && <span class="nav__luz" style={`animation-timeline:${lineaDe(e.href)}`} aria-hidden="true"></span>}{e.texto}</a></li>)}</ul>
+    </nav>
+
+    <div class="nav__acciones">
+      <input type="checkbox" id="tema-oscuro" class="sr-only" role="switch" checked={oscuro} aria-label="Modo oscuro" />
+      <label for="tema-oscuro" class="tema" title="Cambiar entre modo claro y oscuro">
+        <span class="tema__pista" aria-hidden="true">
+          <span class="tema__perilla">
+            <Icono nombre="sol" clase="tema__sol" />
+            <Icono nombre="luna" clase="tema__luna" />
+          </span>
+        </span>
+        <span class="sr-only">Modo oscuro</span>
+      </label>
+
+      <a class="boton boton--chico nav__cta" href={whatsappUrl()} rel="noopener" target="_blank">
+        <Icono nombre="whatsapp" />
+        <span>Pedir por WhatsApp</span>
+      </a>
+
+      <a class="nav__abrir" href="#menu" aria-controls="menu" aria-label="Abrir menú">
+        <Icono nombre="menu" />
+      </a>
+    </div>
+  </div>
+</header>
+{!enPortada && <div class="nav__hueco" aria-hidden="true"></div>}
+
+<!-- Menú móvil con :target (cierra solo al elegir sección, sin JS). Fuera del header:
+     su backdrop-filter crearía un bloque contenedor para position:fixed. -->
+  <div id="menu" class="menu" aria-label="Menú">
+    <a class="menu__velo" href="#cerrar-menu" aria-hidden="true" tabindex="-1"></a>
+    <nav class="menu__panel" aria-label="Menú móvil">
+      <div class="menu__cabecera">
+        <span class="overline">Menú</span>
+        <a class="menu__cerrar" href="#cerrar-menu" aria-label="Cerrar menú"><Icono nombre="cerrar" /></a>
+      </div>
+      <ol>
+        {enlaces.map((e, i) => (
+          <li style={`--i:${i}`}><a href={e.href}><span class="mono">0{i + 1}</span>{e.texto}</a></li>
+        ))}
+      </ol>
+      <a class="boton boton--grande" href={whatsappUrl()} rel="noopener" target="_blank">
+        <Icono nombre="whatsapp" /> Consultar por WhatsApp
+      </a>
+      <label for="tema-oscuro" class="menu__tema">
+        <Icono nombre="luna" /> <span>Cambiar modo claro / oscuro</span>
+      </label>
+    </nav>
+  </div>
+
+<style>
+  /* Cápsula viva: siempre carbón, así se lee igual sobre foto, pergamino o carbón.
+     Estado base = compacta y sólida (es lo que ven los navegadores sin animación por scroll). */
+  .nav {
+    --bg: var(--ms-charcoal); --surface: #2D2824; --ink: var(--ms-parchment); --ink-soft: #E4D9C9;
+    --muted: var(--ms-kraft); --line: rgb(203 181 155 / .28); --focus: var(--ms-parchment);
+    position: fixed; inset: .9rem 0 auto; z-index: 60; color: var(--ink); pointer-events: none;
+  }
+  .nav__hueco { height: 5.5rem; }
+  .nav__barra {
+    position: relative; pointer-events: auto; contain: layout;
+    width: calc(100% - var(--gutter) * 2); max-width: 74rem; margin-inline: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; min-height: 4rem; padding: .4rem .55rem .4rem .7rem;
+    border-radius: 99px; border: 1px solid var(--line); background: rgb(28 25 23 / .96);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / .6);
+  }
+
+  .nav__marca { display: flex; align-items: center; text-decoration: none; flex: none; }
+  .nav__marca :global(.nav__camafeo) { width: 46px; height: 46px; flex: none; transition: transform .6s var(--ease-out); }
+  .nav__marca:hover :global(.nav__camafeo) { transform: rotate(-6deg) scale(1.06); }
+  .nav__nombre { display: grid; line-height: 1.1; white-space: nowrap; padding-left: .75rem; overflow: hidden; }
+  .nav__titulo { font: 700 1.05rem/1.1 var(--font-display); letter-spacing: .04em; }
+  .nav__sub { display: grid; font: 600 .62rem/1.4 var(--font-sans); letter-spacing: .24em; color: var(--muted); }
+  .nav__sub > * { grid-area: 1 / 1; }
+  .nav__rotulo { opacity: 0; color: #FFB36B; text-transform: uppercase; }
+
+  .nav__enlaces ul { display: flex; gap: .15rem; list-style: none; margin: 0; padding: 0; }
+  .nav__enlaces a {
+    position: relative; isolation: isolate; display: block; padding: .6rem .95rem; white-space: nowrap; border-radius: 99px;
+    font-size: .92rem; font-weight: 500; text-decoration: none; color: var(--ink-soft); transition: color .3s, background-color .3s;
+  }
+  .nav__enlaces a:hover { color: var(--ink); background: rgb(203 181 155 / .14); }
+  /* Brasa detrás del enlace de la sección en pantalla */
+  .nav__luz {
+    position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: 0;
+    background: radial-gradient(70% 120% at 50% 115%, rgb(255 150 70 / .6), rgb(200 116 58 / .22) 60%, rgb(200 116 58 / .1));
+    box-shadow: inset 0 0 0 1px rgb(255 179 107 / .4);
+  }
+  /* Hilo de brasa: avance de lectura (solo transform, lo mueve la GPU) */
+  .nav__brasa {
+    position: absolute; left: 2rem; right: 2rem; bottom: -1px; height: 2px; border-radius: 2px;
+    transform: scaleX(0); transform-origin: left; background: linear-gradient(90deg, rgb(200 116 58 / .2), #C8743A 40%, #FFB36B);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --x) {
+      .nav--portada .nav__barra { animation: encoger linear both; animation-range: 0 45vh; }
+      .nav--portada.nav--portada .nav__barra { animation-timeline: scroll(root); }
+      .nav__brasa { animation: avanzar linear both; }
+      .nav__brasa.nav__brasa { animation-timeline: scroll(root); }
+      .nav--portada .nav__lema { animation: apagar linear both; }
+      .nav--portada.nav--portada .nav__lema { animation-timeline: --s-catalogo; } /* cede su lugar al llegar al catálogo */
+      .nav__luz, .nav__rotulo { animation: encender linear; } /* la línea de tiempo va en style="" */
+    }
+  }
+  @keyframes encoger {
+    from { max-width: var(--wrap); background: rgb(28 25 23 / .3); border-color: rgb(203 181 155 / .22); box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0); }
+    to { max-width: var(--compacta, 59rem); }
+  }
+  @keyframes avanzar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes apagar { 0% { opacity: 1; } 5%, 100% { opacity: 0; } }
+  @keyframes encender { 0%, 100% { opacity: 0; } 5%, 95% { opacity: 1; } }
+
+  /* Escritorio: el nombre se recoge y queda solo el camafeo */
+  @media (min-width: 1181px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) and (timeline-scope: --x) {
+      .nav--portada .nav__nombre { animation: recoger linear both; animation-range: 0 45vh; }
+      .nav--portada.nav--portada .nav__nombre { animation-timeline: scroll(root); }
+    }
+  }
+  @keyframes recoger { from { max-width: 16rem; opacity: 1; } 60% { opacity: 0; } to { max-width: 0; padding-left: 0; opacity: 0; } }
+
+  .nav__acciones { display: flex; align-items: center; gap: .75rem; }
+
+  /* Interruptor de tema */
+  .tema { cursor: pointer; display: inline-flex; padding: .35rem; border-radius: 99px; }
+  .tema__pista {
+    position: relative; width: 3.4rem; height: 1.9rem; border-radius: 99px;
+    background: var(--surface); border: 1px solid var(--line);
+    transition: background-color .6s var(--ease-out);
+  }
+  .tema__perilla {
+    position: absolute; top: 2px; left: 2px; width: 1.55rem; height: 1.55rem; border-radius: 50%;
+    display: grid; place-items: center; background: var(--ink); color: var(--bg);
+    transition: transform .6s var(--ease-out), background-color .6s, color .6s;
+  }
+  .tema__perilla :global(svg) { position: absolute; width: .95rem; height: .95rem; transition: opacity .4s, transform .6s var(--ease-out); }
+  .tema__perilla :global(.tema__luna) { opacity: 0; transform: rotate(-90deg) scale(.5); }
+  :global(#tema-oscuro:checked) + .tema .tema__perilla { transform: translateX(1.5rem); }
+  :global(#tema-oscuro:checked) + .tema :global(.tema__sol) { opacity: 0; transform: rotate(90deg) scale(.5); }
+  :global(#tema-oscuro:checked) + .tema :global(.tema__luna) { opacity: 1; transform: none; }
+  :global(#tema-oscuro:focus-visible) + .tema { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .nav__abrir { display: none; width: 2.9rem; height: 2.9rem; place-items: center; color: var(--ink); border-radius: 50%; background: rgb(203 181 155 / .14); }
+
+  /* Menú móvil */
+  .menu { display: none; }
+  .menu:target { display: block; position: fixed; inset: 0; z-index: 100; }
+  .menu__velo { position: absolute; inset: 0; background: rgb(28 25 23 / .55); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: aparecer .4s both; }
+  .menu__panel {
+    position: absolute; inset: .75rem .75rem auto; padding: 1.25rem 1.25rem 1.5rem;
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius-lg);
+    display: grid; gap: 1.25rem; animation: bajar .55s var(--ease-out) both;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / .45);
+  }
+  .menu__cabecera { display: flex; justify-content: space-between; align-items: center; }
+  .menu__cerrar { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--ink); }
+  .menu ol { list-style: none; margin: 0; padding: 0; display: grid; }
+  .menu li { border-bottom: 1px solid var(--line); animation: subir .6s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms + 120ms); }
+  .menu li a { display: flex; align-items: baseline; gap: 1rem; padding: .95rem .25rem; font: 400 1.5rem/1.2 var(--font-display); text-decoration: none; }
+  .menu li .mono { font-size: .72rem; color: var(--muted); }
+  .menu__tema { display: flex; gap: .6rem; align-items: center; justify-content: center; font-size: .9rem; color: var(--muted); cursor: pointer; padding: .5rem; }
+  .menu__tema :global(svg) { width: 1.1rem; }
+
+  @keyframes aparecer { from { opacity: 0; } }
+  @keyframes bajar { from { opacity: 0; transform: translateY(-1.5rem) scale(.98); } }
+  @keyframes subir { from { opacity: 0; transform: translateY(.75rem); } }
+
+  .nav__cta { white-space: nowrap; border-radius: 99px; }
+  @media (max-width: 1180px) {
+    .nav { --compacta: 44rem; }
+    .nav__enlaces { display: none; }
+    .nav__abrir { display: grid; }
+  }
+  @media (max-width: 640px) {
+    .nav__cta { display: none; }
+    .nav { inset-block-start: .6rem; }
+    .nav__sub { letter-spacing: .16em; }
+    .nav__titulo { font-size: .98rem; }
+    .nav__nombre { padding-left: .6rem; }
+    .nav__acciones { gap: .35rem; }
+    .nav__barra { gap: .5rem; width: calc(100% - 1.25rem); }
+  }
+</style>
+
+<style is:global>
+  /* Líneas de tiempo: cada sección "está activa" mientras cruza el centro de la pantalla */
+  @supports (timeline-scope: --x) {
+    :root { timeline-scope: --s-catalogo, --s-proceso, --s-historia, --s-oficio, --s-preguntas, --s-esencia, --s-contacto, --s-pie; }
+    #catalogo, #proceso, #historia, .oficio, #preguntas, .esencia, #contacto, body > footer { view-timeline-axis: block; view-timeline-inset: 50% 49%; }
+    #catalogo { view-timeline-name: --s-catalogo; }
+    #proceso { view-timeline-name: --s-proceso; }
+    #historia { view-timeline-name: --s-historia; }
+    .oficio { view-timeline-name: --s-oficio; }
+    #preguntas { view-timeline-name: --s-preguntas; }
+    .esencia { view-timeline-name: --s-esencia; }
+    #contacto { view-timeline-name: --s-contacto; }
+    body > footer { view-timeline-name: --s-pie; }
+  }
+</style>

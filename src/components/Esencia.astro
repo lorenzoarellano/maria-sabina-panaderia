@@ -1,0 +1,77 @@
+---
+import { historia } from '../data/contenido.ts';
+---
+<section class="esencia" aria-label="Nuestra esencia">
+  <picture class="esencia__foto">
+    <source type="image/avif" srcset="/img/carbon-humo-640.avif 640w, /img/carbon-humo-960.avif 960w, /img/carbon-humo-1344.avif 1344w" sizes="100vw" />
+    <img
+      src="/img/carbon-humo-1344.webp"
+      srcset="/img/carbon-humo-640.webp 640w, /img/carbon-humo-960.webp 960w, /img/carbon-humo-1344.webp 1344w"
+      sizes="100vw" width="1344" height="756" loading="lazy" decoding="async"
+      alt="Carbón vegetal humeante con canela, anís estrella, espigas de trigo, romero y hierbas de sierra sobre piedra oscura, con un velo de harina (imagen editorial conceptual)"
+    />
+  </picture>
+  <div class="esencia__velo" aria-hidden="true"></div>
+
+  <figure class="esencia__cita envoltura">
+    <p class="overline">Nuestra esencia</p>
+    <blockquote><p>{historia.cita}</p></blockquote>
+    <figcaption>
+      <span>Carbón, leña, canela, anís y trigo:</span> los aromas que salen de nuestro horno cada madrugada en Durango.
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .esencia {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: clamp(26rem, 62vw, 44rem);
+    display: grid; align-items: center;
+    background: var(--ms-charcoal); color: var(--ms-parchment);
+  }
+  .esencia__foto, .esencia__foto img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .esencia__foto img { object-fit: cover; object-position: 70% 60%; }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .esencia__foto img { animation: esencia-deriva linear both; }
+      .esencia__foto.esencia__foto img { animation-timeline: view(); }
+    }
+  }
+  @keyframes esencia-deriva { from { transform: scale(1.12) translateY(-4%); } to { transform: scale(1.02) translateY(4%); } }
+
+  .esencia__velo {
+    position: absolute; inset: 0; z-index: -1;
+    background:
+      linear-gradient(90deg, rgb(28 25 23 / .92) 0%, rgb(28 25 23 / .6) 38%, transparent 66%),
+      linear-gradient(180deg, rgb(28 25 23 / .35) 0%, transparent 25%, transparent 75%, rgb(28 25 23 / .9) 100%);
+  }
+
+  .esencia__cita { margin-block: 0; padding-block: clamp(4rem, 9vw, 6rem); display: grid; gap: 1.5rem; }
+  .esencia__cita > * { max-width: 30rem; }
+  .esencia :global(.overline) { color: var(--ms-kraft); }
+  blockquote { margin: 0; }
+  blockquote p {
+    font: italic 400 clamp(1.9rem, 4.4vw, 3.3rem)/1.18 var(--font-display);
+    letter-spacing: -.015em; color: var(--ms-parchment); text-wrap: balance;
+  }
+  blockquote p::before { content: '«'; color: var(--ms-kraft); margin-right: .05em; }
+  blockquote p::after { content: '»'; color: var(--ms-kraft); margin-left: .05em; }
+  figcaption { font-size: 1rem; color: #D8CBB8; max-width: 26rem; }
+  figcaption span { color: var(--ms-parchment); font-weight: 600; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .esencia__cita > * { animation: esencia-texto linear both; animation-range: entry 15% cover 40%; }
+      .esencia__cita.esencia__cita > * { animation-timeline: view(); }
+      .esencia__cita > :nth-child(2) { animation-range: entry 22% cover 45%; }
+      .esencia__cita > :nth-child(3) { animation-range: entry 30% cover 50%; }
+    }
+  }
+  @keyframes esencia-texto { from { opacity: 0; transform: translateY(1.5rem); } to { opacity: 1; transform: none; } }
+
+  @media (max-width: 760px) {
+    .esencia { min-height: 34rem; align-items: start; }
+    .esencia__foto img { object-position: 78% 50%; }
+    .esencia__velo { background: linear-gradient(180deg, rgb(28 25 23 / .95) 0%, rgb(28 25 23 / .75) 45%, rgb(28 25 23 / .15) 75%, rgb(28 25 23 / .6) 100%); }
+  }
+</style>

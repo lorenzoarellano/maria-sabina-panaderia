@@ -1,0 +1,56 @@
+---
+import Icono from './Icono.astro';
+import { whatsappUrl, mensajes } from '../lib/whatsapp.ts';
+---
+<section class="oficio" aria-labelledby="oficio-titulo">
+  <picture class="oficio__foto">
+    <source type="image/avif" srcset="/img/manos-masa-640.avif 640w, /img/manos-masa-960.avif 960w, /img/manos-masa-1344.avif 1344w, /img/manos-masa-1920.avif 1920w" sizes="100vw" />
+    <img
+      src="/img/manos-masa-1344.webp"
+      srcset="/img/manos-masa-640.webp 640w, /img/manos-masa-960.webp 960w, /img/manos-masa-1344.webp 1344w, /img/manos-masa-1920.webp 1920w"
+      sizes="100vw" width="1920" height="1080" loading="lazy" decoding="async"
+      alt="Manos de panadero greñando una hogaza de masa madre sobre una mesa de madera enharinada, con espigas de trigo y romero (imagen editorial conceptual)"
+    />
+  </picture>
+  <div class="oficio__velo" aria-hidden="true"></div>
+
+  <div class="envoltura oficio__rejilla">
+    <div class="oficio__texto revelar">
+      <p class="overline">Calidad y servicio</p>
+      <h2 id="oficio-titulo">La calidad se prueba, no se promete</h2>
+      <p>Cada hogaza se forma y se greña a mano antes de entrar al fuego. Prueba nuestro pan con tu equipo de cocina y decide con el paladar.</p>
+      <a class="boton boton--grande" href={whatsappUrl(mensajes.muestra)} rel="noopener" target="_blank">
+        <Icono nombre="whatsapp" /> Solicitar degustación
+      </a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .oficio {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: clamp(30rem, 52vw, 46rem); display: grid; align-items: center;
+    background: var(--ms-charcoal); color: var(--ms-parchment);
+  }
+  .oficio__foto, .oficio__foto img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+  .oficio__foto img { object-fit: cover; object-position: 30% 60%; }
+  .oficio__velo {
+    position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(270deg, rgb(28 25 23 / .94) 0%, rgb(28 25 23 / .78) 38%, transparent 64%);
+  }
+  .oficio__rejilla { display: grid; grid-template-columns: 1.25fr 1fr; padding-block: clamp(4rem, 8vw, 6rem); }
+  .oficio__texto { grid-column: 2; display: grid; gap: 1.4rem; justify-items: start; }
+  .oficio :global(.overline) { color: var(--ms-kraft); }
+  .oficio__texto > p:not(.overline) { color: #E4D9C9; font-size: 1.1rem; }
+
+  @media (max-width: 760px) {
+    /* Foto arriba (manos y hogaza), texto debajo sobre carbón */
+    .oficio { min-height: 0; }
+    .oficio__foto, .oficio__foto img { height: 24rem; bottom: auto; }
+    .oficio__foto img { object-position: 34% 60%; }
+    .oficio__velo { background: linear-gradient(180deg, transparent 0, transparent 12rem, rgb(28 25 23) 24rem); }
+    .oficio__rejilla { grid-template-columns: 1fr; padding-block: 21rem 4rem; }
+    .oficio__texto { grid-column: 1; }
+    .oficio__texto .boton { width: 100%; }
+  }
+</style>

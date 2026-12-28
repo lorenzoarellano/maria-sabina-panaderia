@@ -1,0 +1,262 @@
+---
+import Icono from './Icono.astro';
+import PanFoto from './PanFoto.astro';
+import { catalogo, insignias, lineas, porLinea, type Linea } from '../data/catalogo.ts';
+import { whatsappPan, whatsappUrl } from '../lib/whatsapp.ts';
+
+const FICHA = '(max-width: 760px) 92vw, 640px';
+const INSIGNIA = '(max-width: 900px) 100vw, 62vw';
+const PIEZA = '(max-width: 700px) 100vw, 680px';
+
+// Cada línea: una pieza insignia con señales de calidad, sus compañeras y, si hay, la de temporada.
+const capitulos = (['salado', 'dulce'] as Linea[]).map((linea) => {
+  const panes = porLinea(linea);
+  const { slug, pregunta, senales } = insignias[linea];
+  return {
+    linea, pregunta, senales,
+    insignia: panes.find((p) => p.slug === slug)!,
+    piezas: panes.filter((p) => p.slug !== slug && !p.temporada),
+  };
+});
+const temporada = catalogo.filter((p) => p.temporada);
+---
+<section id="catalogo" class="seccion catalogo" aria-labelledby="catalogo-titulo">
+  <div class="envoltura">
+    <header class="encabezado revelar">
+      <p class="overline">Nuestro pan　/　De cerca</p>
+      <h2 id="catalogo-titulo">El buen pan se reconoce antes de probarlo</h2>
+      <p>En la greña, en la corteza, en la miga. Acércate a las piezas que horneamos para restaurantes y distribuidores en Durango y mira lo que llega a tu mesa.</p>
+    </header>
+  </div>
+
+  {capitulos.map(({ linea, pregunta, senales, insignia, piezas }) => (
+    <div class={`capitulo capitulo--${linea}`} id={`linea-${linea}`}>
+      <div class="envoltura capitulo__cabecera revelar">
+        <h3>{lineas[linea].titulo}</h3>
+        <p>{lineas[linea].descripcion}</p>
+      </div>
+
+      <article class="insignia" aria-labelledby={`pan-${insignia.slug}`}>
+        <div class="insignia__foto">
+          <PanFoto pan={insignia} sizes={INSIGNIA} uid={`t-${insignia.slug}`} />
+          {senales.map((s, i) => <span class="senal" style={`left:${s.x}%;top:${s.y}%`} aria-hidden="true">{i + 1}</span>)}
+        </div>
+        <div class="insignia__texto revelar">
+          <h4 id={`pan-${insignia.slug}`}>{insignia.nombre}</h4>
+          <p class="insignia__resumen">{insignia.resumen}</p>
+          <p class="insignia__pregunta">{pregunta}</p>
+          <ol class="senales">
+            {senales.map((s) => <li><strong>{s.titulo}</strong><span>{s.texto}</span></li>)}
+          </ol>
+          <button type="button" class="enlace" popovertarget={`ficha-${insignia.slug}`}>Cómo servirlo en tu negocio <Icono nombre="mas" /></button>
+        </div>
+      </article>
+
+      <ul class="piezas envoltura" role="list">
+        {piezas.map((p) => (
+          <li class="pieza revelar">
+            <article aria-labelledby={`pan-${p.slug}`}>
+              <div class="pieza__foto"><PanFoto pan={p} sizes={PIEZA} uid={`t-${p.slug}`} /></div>
+              <div class="pieza__pie">
+                <h4 id={`pan-${p.slug}`}>
+                  <button type="button" popovertarget={`ficha-${p.slug}`}>{p.nombre}<Icono nombre="mas" /></button>
+                </h4>
+                <p>{p.resumen}</p>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+
+  {temporada.map((p) => (
+    <article class="temporada" aria-labelledby={`pan-${p.slug}`}>
+      <div class="temporada__foto"><PanFoto pan={p} sizes={INSIGNIA} uid={`t-${p.slug}`} /></div>
+      <div class="envoltura temporada__rejilla">
+        <div class="temporada__texto revelar">
+          <p class="overline">Solo en {p.temporada?.toLowerCase()}</p>
+          <h4 id={`pan-${p.slug}`}>{p.nombre}</h4>
+          <p>{p.resumen}</p>
+          <button type="button" class="enlace" popovertarget={`ficha-${p.slug}`}>Conocer la pieza <Icono nombre="mas" /></button>
+        </div>
+      </div>
+    </article>
+  ))}
+
+  <div class="envoltura">
+    <p class="catalogo__nota">Fotografías editoriales conceptuales: el acabado de cada pieza artesanal puede variar.</p>
+
+    <aside class="combina revelar" aria-label="Pedido combinado">
+      <Icono nombre="trigo" clase="combina__icono" />
+      <div>
+        <p class="combina__titulo">¿Pan salado y dulce en el mismo pedido? Sí.</p>
+        <p>Arma tu pedido con piezas de las dos líneas. Te respondemos con disponibilidad y propuesta para tu negocio.</p>
+      </div>
+      <a class="boton" href={whatsappUrl('Hola, quiero armar un pedido combinado de pan salado y dulce para mi negocio en Durango.')} rel="noopener" target="_blank">
+        <Icono nombre="whatsapp" /> Armar mi pedido
+      </a>
+    </aside>
+  </div>
+
+  <!-- Fichas: popover nativo (Esc y clic fuera cierran, sin JS) -->
+  {catalogo.map((p) => (
+        <div class="ficha" id={`ficha-${p.slug}`} popover aria-labelledby={`ficha-titulo-${p.slug}`}>
+      <div class="ficha__lamina">
+        <PanFoto pan={p} sizes={FICHA} uid={`f-${p.slug}`} decorativa />
+      </div>
+      <div class="ficha__cuerpo">
+        <p class="overline">{lineas[p.linea].titulo}</p>
+        <h4 id={`ficha-titulo-${p.slug}`}>{p.nombre}</h4>
+        <p>{p.resumen}</p>
+        <dl>
+          <div><dt>Uso en tu negocio</dt><dd>{p.uso}</dd></div>
+          <div><dt>Horneado</dt><dd>Diario a las <span class="mono">4:00 AM</span>, confirmando antes de las <span class="mono">18:00</span>.</dd></div>
+          {p.temporada && <div><dt>Temporada</dt><dd>{p.temporada}</dd></div>}
+          <div><dt>Combinable</dt><dd>Sí, con cualquier pieza de las dos líneas en el mismo pedido.</dd></div>
+        </dl>
+        <a class="boton" href={whatsappPan(p.nombre)} rel="noopener" target="_blank">
+          <Icono nombre="whatsapp" /> Consultar {p.nombre.toLowerCase()}
+        </a>
+      </div>
+      <button type="button" class="ficha__cerrar" popovertarget={`ficha-${p.slug}`} popovertargetaction="hide" aria-label="Cerrar ficha">
+        <Icono nombre="cerrar" />
+      </button>
+    </div>
+  ))}
+</section>
+
+<style>
+  .catalogo { background: var(--bg); overflow-x: clip; }
+  .catalogo__nota { margin-top: 1.5rem; font-size: .82rem; color: var(--muted); }
+  h4 { font: 700 1.2rem/1.2 var(--font-display); margin: 0; }
+
+  .capitulo + .capitulo { margin-top: clamp(5rem, 11vw, 9rem); }
+  .capitulo__cabecera { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1rem 3rem; align-items: end; margin-bottom: clamp(1.75rem, 4vw, 3rem); }
+  .capitulo__cabecera h3 { font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05; font-weight: 400; font-style: italic; letter-spacing: -.02em; }
+  .capitulo__cabecera p { color: var(--ink-soft); }
+
+  /* Insignia: la foto sangra hasta el borde de la pantalla */
+  .insignia { display: grid; grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); align-items: center; }
+  .capitulo--dulce .insignia { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); }
+  .capitulo--dulce .insignia__foto { order: 2; }
+  .insignia__foto { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--ms-charcoal); }
+  .insignia__foto :global(img), .insignia__foto :global(svg) { width: 100%; height: 100%; object-fit: cover; }
+  .insignia__texto { display: grid; gap: 1.1rem; justify-items: start; max-width: 29rem; padding-inline: clamp(1.5rem, 4vw, 4rem) var(--gutter); }
+  .capitulo--dulce .insignia__texto { justify-self: end; padding-inline: var(--gutter) clamp(1.5rem, 4vw, 4rem); }
+  .insignia h4 { font-size: clamp(1.9rem, 3.4vw, 2.9rem); line-height: 1.08; letter-spacing: -.02em; }
+  .insignia__resumen { color: var(--ink-soft); font-size: 1.08rem; }
+  .insignia__pregunta { font: italic 400 1.15rem/1.4 var(--font-display); color: var(--muted); padding-top: .6rem; }
+
+  .senal, .senales li::before {
+    display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+    font: 600 .85rem/1 var(--font-sans);
+  }
+  .senal { position: absolute; translate: -50% -50%; color: var(--ms-charcoal); background: var(--ms-parchment); box-shadow: 0 0 0 5px rgb(245 239 230 / .28), 0 6px 18px rgb(0 0 0 / .5); }
+  .senales { list-style: none; counter-reset: s; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+  .senales li { counter-increment: s; display: grid; grid-template-columns: 2rem 1fr; column-gap: 1rem; }
+  .senales li::before { content: counter(s); grid-row: span 2; border: 1px solid var(--muted); color: var(--ink); }
+  .senales strong { font-weight: 600; }
+  .senales span { color: var(--ink-soft); font-size: .97rem; line-height: 1.55; }
+
+  .enlace {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding: 0; cursor: pointer;
+    font: 600 1rem/1.2 var(--font-sans); color: inherit; background: none; border: 0; border-bottom: 1px solid currentColor;
+  }
+  .enlace :global(svg) { width: 1.05rem; height: 1.05rem; transition: transform .4s var(--ease-out); }
+  .enlace:hover :global(svg) { transform: rotate(90deg); }
+
+  /* Compañeras: ritmo de revista, ancha + angosta y al revés */
+  .piezas { list-style: none; padding: 0; margin-top: clamp(2.5rem, 6vw, 5rem); display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(2.5rem, 5vw, 4.5rem) clamp(1rem, 2.4vw, 2rem); }
+  .pieza { grid-column: span 7; }
+  .pieza:nth-child(4n + 2), .pieza:nth-child(4n + 3) { grid-column: span 5; }
+  .pieza article { position: relative; display: grid; gap: 1.1rem; }
+  .pieza__foto { height: clamp(19rem, 36vw, 31rem); overflow: hidden; background: var(--ms-charcoal); }
+  .pieza__foto :global(img), .pieza__foto :global(svg) { width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s var(--ease-out); }
+  .pieza article:hover .pieza__foto :global(img) { transform: scale(1.035); }
+  .pieza__pie { display: grid; gap: .45rem; }
+  .pieza__pie p { color: var(--ink-soft); max-width: 32rem; }
+  .pieza h4 button {
+    display: inline-flex; align-items: center; gap: .6rem; padding: 0; border: 0; background: none; cursor: pointer; text-align: left;
+    font: 700 clamp(1.35rem, 2.2vw, 1.75rem)/1.2 var(--font-display); letter-spacing: -.01em; color: var(--ink);
+  }
+  .pieza h4 button::after { content: ''; position: absolute; inset: 0; } /* toda la pieza abre su ficha */
+  .pieza h4 button:focus-visible { outline: none; }
+  .pieza article:has(button:focus-visible) { outline: 2px solid var(--cta); outline-offset: 6px; }
+  .pieza h4 :global(svg) { width: 1.1rem; height: 1.1rem; flex: none; color: var(--muted); transition: transform .4s var(--ease-out); }
+  .pieza article:hover h4 :global(svg) { transform: rotate(90deg); }
+
+  /* Temporada: la foto se funde en carbón */
+  .temporada { position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(28rem, 46vw, 42rem); margin-top: clamp(5rem, 11vw, 9rem); background: #14110F; color: var(--ms-parchment); overflow: hidden; }
+  .temporada__foto { position: absolute; inset: 0 auto 0 0; width: 66%; z-index: -1; -webkit-mask-image: linear-gradient(90deg, #000 62%, transparent); mask-image: linear-gradient(90deg, #000 62%, transparent); }
+  .temporada__foto :global(img), .temporada__foto :global(svg) { width: 100%; height: 100%; object-fit: cover; }
+  .temporada__rejilla { display: grid; grid-template-columns: 1.9fr 1fr; }
+  .temporada__texto { grid-column: 2; display: grid; gap: 1.1rem; justify-items: start; }
+  .temporada .overline { color: var(--ms-kraft); }
+  .temporada h4 { font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.04; letter-spacing: -.02em; color: var(--ms-parchment); }
+  .temporada__texto > p:not(.overline) { color: #E4D9C9; font-size: 1.1rem; }
+
+  /* Ficha (popover) */
+  .ficha {
+    width: min(100% - 2rem, 58rem); max-height: min(92vh, 44rem); padding: 0; margin: auto;
+    border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: auto;
+    background: var(--bg); color: var(--ink);
+    box-shadow: 0 40px 90px -30px rgb(0 0 0 / .6);
+    opacity: 0; transform: translateY(1.5rem) scale(.97);
+    transition: opacity .45s var(--ease-out), transform .55s var(--ease-out), overlay .55s allow-discrete, display .55s allow-discrete;
+  }
+  .ficha:popover-open { display: grid; grid-template-columns: 1.05fr 1fr; opacity: 1; transform: none; }
+  @starting-style { .ficha:popover-open { opacity: 0; transform: translateY(1.5rem) scale(.97); } }
+  .ficha::backdrop { background: rgb(28 25 23 / 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); transition: background-color .45s, backdrop-filter .45s, overlay .45s allow-discrete, display .45s allow-discrete; }
+  .ficha:popover-open::backdrop { background: rgb(28 25 23 / .6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  @starting-style { .ficha:popover-open::backdrop { background: rgb(28 25 23 / 0); backdrop-filter: blur(0); } }
+  .ficha__lamina { position: relative; overflow: hidden; background: var(--ms-charcoal); min-height: 18rem; }
+  /* Absoluta: la foto se adapta a la lámina y nunca la estira. */
+  .ficha__lamina :global(svg), .ficha__lamina :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ficha__cuerpo { padding: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: 1rem; align-content: start; }
+  .ficha h4 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+  .ficha dl { margin: .25rem 0 .5rem; display: grid; gap: .75rem; }
+  .ficha dl div { display: grid; gap: .15rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line); }
+  .ficha dt { font: 600 .7rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .ficha dd { margin: 0; font-size: .97rem; }
+  .ficha__cerrar {
+    position: absolute; top: .75rem; right: .75rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center;
+    border-radius: 50%; border: 1px solid rgb(203 181 155 / .35); background: rgb(28 25 23 / .7); color: var(--ms-parchment); cursor: pointer;
+    transition: transform .4s var(--ease-out);
+  }
+  .ficha__cerrar:hover { transform: rotate(90deg); }
+  .ficha__cerrar :global(svg) { width: 1.2rem; }
+
+  .combina {
+    margin-top: clamp(3rem, 7vw, 5rem); padding: clamp(1.5rem, 4vw, 2.25rem);
+    display: grid; grid-template-columns: auto 1fr auto; gap: 1.5rem; align-items: center;
+    border: 1px solid var(--line); border-radius: var(--radius-lg);
+    background:
+      radial-gradient(80% 140% at 0% 0%, color-mix(in srgb, var(--ms-botanical) 14%, transparent), transparent 60%),
+      var(--surface);
+  }
+  .combina__titulo { font: 700 1.3rem/1.3 var(--font-display); margin-bottom: .25rem; }
+  .combina p:not(.combina__titulo) { color: var(--ink-soft); }
+  .combina :global(.combina__icono) { width: 3rem; height: 3rem; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .capitulo__cabecera, .insignia, .capitulo--dulce .insignia { grid-template-columns: minmax(0, 1fr); }
+    .capitulo--dulce .insignia__foto { order: 0; }
+    .insignia__texto, .capitulo--dulce .insignia__texto { justify-self: start; max-width: 40rem; padding: 2rem var(--gutter) 0; }
+    .temporada { min-height: 0; }
+    .temporada__foto { position: relative; inset: auto; width: 100%; aspect-ratio: 4 / 3; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+    .temporada__rejilla { grid-template-columns: 1fr; padding-bottom: 3.5rem; }
+    .temporada__texto { grid-column: 1; }
+  }
+  @media (max-width: 700px) {
+    /* Fotos de borde a borde, como páginas de una revista */
+    .pieza.pieza { grid-column: 1 / -1; }
+    .pieza__foto { height: auto; aspect-ratio: 4 / 3; margin-inline: calc(var(--gutter) * -1); }
+  }
+  @media (max-width: 760px) {
+    .ficha:popover-open { grid-template-columns: 1fr; }
+    .ficha__lamina { min-height: 0; aspect-ratio: 4 / 3; }
+    .combina { grid-template-columns: 1fr; text-align: left; }
+    .combina .boton { width: 100%; }
+  }
+</style>

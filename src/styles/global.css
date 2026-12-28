@@ -1,0 +1,291 @@
+/* ==========================================================================
+   María Sabina Panadería · Sistema visual (manual de identidad v2.0)
+   Claro por defecto (pergamino) · Oscuro disponible (carbón) · 0 KB de JS
+   ========================================================================== */
+
+/* ---------- Tipografías autoalojadas (OFL) ---------- */
+@font-face {
+  font-family: 'Libre Baskerville';
+  src: url('/fonts/libre-baskerville-latin.woff2') format('woff2');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'Libre Baskerville';
+  src: url('/fonts/libre-baskerville-italic-latin.woff2') format('woff2');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 400 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 400 500; font-style: normal; font-display: swap;
+}
+/* Sustitutas con métricas ajustadas: evitan saltos de diseño (CLS) mientras cargan las fuentes */
+@font-face { font-family: 'Baskerville Sustituta'; src: local('Georgia'), local('Times New Roman'); size-adjust: 104%; ascent-override: 92%; descent-override: 26%; }
+@font-face { font-family: 'Inter Sustituta'; src: local('Arial'), local('Helvetica'); size-adjust: 107%; ascent-override: 90%; descent-override: 22.5%; line-gap-override: 0%; }
+
+/* ---------- Propiedades animables ---------- */
+@property --brasa { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --seg { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --h { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --m { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@property --sg { syntax: '<integer>'; inherits: false; initial-value: 0; }
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Paleta oficial */
+  --ms-parchment: #F5EFE6;
+  --ms-bg: #F6EFE4;
+  --ms-surface: #EFE4D4;
+  --ms-charcoal: #1C1917;
+  --ms-coffee: #6E4E37;
+  --ms-coffee-muted: #8C6A4E;
+  --ms-botanical: #2F5238;
+  --ms-botanical-hover: #4A7253;
+  --ms-kraft: #CBB59B;
+  --ms-ember: #C8743A; /* resplandor de brasa: solo luz, nunca texto */
+
+  /* Semánticos · modo claro */
+  --bg: var(--ms-bg);
+  --surface: var(--ms-surface);
+  --surface-2: #E7DAC6;
+  --ink: var(--ms-charcoal);
+  --ink-soft: #3B342F;
+  --muted: var(--ms-coffee);
+  --line: color-mix(in srgb, var(--ms-coffee-muted) 45%, transparent);
+  --overline: var(--ms-coffee);
+  --nav-bg: color-mix(in srgb, var(--ms-bg) 84%, transparent);
+  --cta: var(--ms-botanical);
+  --cta-hover: var(--ms-botanical-hover);
+  --cta-ink: #FFFFFF;
+  --focus: var(--ms-charcoal);
+  --grain-opacity: .07;
+  --map-filter: sepia(.32) saturate(.78) contrast(.96) brightness(1.01);
+
+  --font-display: 'Libre Baskerville', 'Baskerville Sustituta', Baskerville, Georgia, serif;
+  --font-sans: 'Inter', 'Inter Sustituta', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+
+  --wrap: 1200px;
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --section: clamp(4.5rem, 10vw, 8.5rem);
+  --radius: 4px;
+  --radius-lg: 14px;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-smoke: cubic-bezier(.45, 0, .55, 1);
+
+  color-scheme: light;
+  accent-color: var(--ms-botanical);
+}
+
+/* Modo oscuro: lo activa el interruptor del navbar (CSS :has, sin JS) */
+:root:has(#tema-oscuro:checked) {
+  --bg: var(--ms-charcoal);
+  --surface: #24201D;
+  --surface-2: #2D2824;
+  --ink: var(--ms-parchment);
+  --ink-soft: #E4D9C9;
+  --muted: var(--ms-kraft);
+  --line: color-mix(in srgb, var(--ms-kraft) 22%, transparent);
+  --overline: var(--ms-kraft);
+  --nav-bg: color-mix(in srgb, var(--ms-charcoal) 80%, transparent);
+  --focus: var(--ms-parchment);
+  --grain-opacity: .09;
+  --map-filter: invert(.9) hue-rotate(180deg) sepia(.35) saturate(.6) brightness(.92) contrast(.9);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  interpolate-size: allow-keywords;
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1.0625rem/1.65 var(--font-sans);
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  transition: background-color .7s var(--ease-out), color .7s var(--ease-out);
+}
+
+/* Grano de papel / película (SVG en línea, sin peticiones) */
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .1 0 0 0 0 .09 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+:root:has(#tema-oscuro:checked) body::after { mix-blend-mode: screen; filter: invert(1); }
+
+img, svg { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+::selection { background: var(--ms-botanical); color: #fff; }
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 2px; }
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.4vw, 3.15rem); line-height: 1.12; letter-spacing: -.02em; }
+h3 { font-size: clamp(1.35rem, 2.2vw, 1.6rem); line-height: 1.25; letter-spacing: -.01em; font-weight: 400; }
+p { margin: 0; text-wrap: pretty; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.saltar {
+  position: fixed; left: 1rem; top: -4rem; z-index: 200;
+  background: var(--ink); color: var(--bg); padding: .75rem 1rem; border-radius: var(--radius);
+  font-weight: 600; text-decoration: none; transition: top .2s;
+}
+.saltar:focus { top: 1rem; }
+
+.envoltura { width: min(100% - var(--gutter) * 2, var(--wrap)); margin-inline: auto; }
+.seccion { padding-block: var(--section); position: relative; }
+
+.overline {
+  display: inline-flex; align-items: center; gap: .75rem;
+  font: 600 .75rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase;
+  color: var(--overline);
+}
+.overline::before { content: ''; width: 2.25rem; height: 1px; background: currentColor; opacity: .7; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+.encabezado { display: grid; gap: 1.1rem; max-width: 46rem; margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+.encabezado p { color: var(--ink-soft); font-size: 1.125rem; }
+
+/* ---------- Botones ---------- */
+.boton {
+  --b-bg: var(--cta); --b-ink: var(--cta-ink);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
+  min-height: 3.25rem; padding: .85rem 1.5rem;
+  border: 1px solid transparent; border-radius: var(--radius);
+  background: var(--b-bg); color: var(--b-ink);
+  font: 700 1rem/1.2 var(--font-sans); letter-spacing: .01em; text-decoration: none;
+  cursor: pointer;
+  transition: background-color .35s var(--ease-out), transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s;
+}
+.boton svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.boton::before { /* destello que cruza al pasar el puntero */
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / .22) 50%, transparent 70%);
+  transform: translateX(-120%); transition: transform .8s var(--ease-out);
+}
+.boton:hover { --b-bg: var(--cta-hover); transform: translateY(-2px); box-shadow: 0 14px 30px -14px rgb(47 82 56 / .7); }
+.boton:hover::before { transform: translateX(120%); }
+.boton:active { transform: translateY(0); }
+.boton--fantasma { --b-bg: transparent; --b-ink: currentColor; border-color: currentColor; }
+.boton--fantasma:hover { --b-bg: color-mix(in srgb, currentColor 10%, transparent); box-shadow: none; }
+.boton--grande { min-height: 3.6rem; padding-inline: 1.9rem; font-size: 1.05rem; }
+.boton--chico { min-height: 2.6rem; padding: .55rem 1rem; font-size: .9rem; }
+
+/* ---------- Revelado al hacer scroll (scroll-driven animations, sin JS) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .revelar {
+      animation: revelar linear both;
+      animation-range: entry 0% entry 70%;
+    }
+    /* Regla aparte: el minificador fusionaría animation-timeline dentro del atajo y Chrome la descartaría */
+    .revelar.revelar { animation-timeline: view(); }
+    .revelar--tarde { animation-range: entry 10% entry 85%; }
+  }
+}
+@keyframes revelar {
+  from { opacity: 0; transform: translateY(2rem); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Transición entre páginas (navegación entre documentos, solo CSS) */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Logos: el archivo correcto según el fondo (nunca invertir por CSS) */
+.logo-oscuro { display: none; }
+:root:has(#tema-oscuro:checked) .logo-claro { display: none; }
+:root:has(#tema-oscuro:checked) .logo-oscuro { display: block; }
+
+/* Sumideros de preferencias (persistencia sin JS)
+   Al cambiar el interruptor, el CSS pide /api/preferencia/<clave> y el servidor guarda la cookie.
+   El navegador no repite una URL ya pedida en el mismo documento, así que cada sumidero recorre
+   24 variantes (?v=N) con una animación que se congela al cambiar: cada cambio pide una URL nueva. */
+.sumidero { position: fixed; width: 1px; height: 1px; left: 0; bottom: 0; opacity: 0; pointer-events: none; }
+.sumidero--oscuro { animation: ciclo-oscuro 7s infinite; }
+.sumidero--claro { animation: ciclo-claro 7s infinite; }
+:root:has(#tema-oscuro:checked) .sumidero--oscuro,
+:root:has(#tema-oscuro:not(:checked)) .sumidero--claro { animation-play-state: paused; background-image: var(--u); }
+:root:has(#cookies-ok:checked) .sumidero--cookies { background-image: url('/api/preferencia/cookies-ok'); }
+@media (prefers-reduced-motion: reduce) {
+  .sumidero--oscuro, .sumidero--claro { animation-duration: 7s !important; animation-iteration-count: infinite !important; }
+}
+@keyframes ciclo-oscuro {
+  0.00% { --u: url('/api/preferencia/tema-oscuro?v=0'); }
+  4.35% { --u: url('/api/preferencia/tema-oscuro?v=1'); }
+  8.70% { --u: url('/api/preferencia/tema-oscuro?v=2'); }
+  13.04% { --u: url('/api/preferencia/tema-oscuro?v=3'); }
+  17.39% { --u: url('/api/preferencia/tema-oscuro?v=4'); }
+  21.74% { --u: url('/api/preferencia/tema-oscuro?v=5'); }
+  26.09% { --u: url('/api/preferencia/tema-oscuro?v=6'); }
+  30.43% { --u: url('/api/preferencia/tema-oscuro?v=7'); }
+  34.78% { --u: url('/api/preferencia/tema-oscuro?v=8'); }
+  39.13% { --u: url('/api/preferencia/tema-oscuro?v=9'); }
+  43.48% { --u: url('/api/preferencia/tema-oscuro?v=10'); }
+  47.83% { --u: url('/api/preferencia/tema-oscuro?v=11'); }
+  52.17% { --u: url('/api/preferencia/tema-oscuro?v=12'); }
+  56.52% { --u: url('/api/preferencia/tema-oscuro?v=13'); }
+  60.87% { --u: url('/api/preferencia/tema-oscuro?v=14'); }
+  65.22% { --u: url('/api/preferencia/tema-oscuro?v=15'); }
+  69.57% { --u: url('/api/preferencia/tema-oscuro?v=16'); }
+  73.91% { --u: url('/api/preferencia/tema-oscuro?v=17'); }
+  78.26% { --u: url('/api/preferencia/tema-oscuro?v=18'); }
+  82.61% { --u: url('/api/preferencia/tema-oscuro?v=19'); }
+  86.96% { --u: url('/api/preferencia/tema-oscuro?v=20'); }
+  91.30% { --u: url('/api/preferencia/tema-oscuro?v=21'); }
+  95.65% { --u: url('/api/preferencia/tema-oscuro?v=22'); }
+  100.00% { --u: url('/api/preferencia/tema-oscuro?v=23'); }
+}
+@keyframes ciclo-claro {
+  0.00% { --u: url('/api/preferencia/tema-claro?v=0'); }
+  4.35% { --u: url('/api/preferencia/tema-claro?v=1'); }
+  8.70% { --u: url('/api/preferencia/tema-claro?v=2'); }
+  13.04% { --u: url('/api/preferencia/tema-claro?v=3'); }
+  17.39% { --u: url('/api/preferencia/tema-claro?v=4'); }
+  21.74% { --u: url('/api/preferencia/tema-claro?v=5'); }
+  26.09% { --u: url('/api/preferencia/tema-claro?v=6'); }
+  30.43% { --u: url('/api/preferencia/tema-claro?v=7'); }
+  34.78% { --u: url('/api/preferencia/tema-claro?v=8'); }
+  39.13% { --u: url('/api/preferencia/tema-claro?v=9'); }
+  43.48% { --u: url('/api/preferencia/tema-claro?v=10'); }
+  47.83% { --u: url('/api/preferencia/tema-claro?v=11'); }
+  52.17% { --u: url('/api/preferencia/tema-claro?v=12'); }
+  56.52% { --u: url('/api/preferencia/tema-claro?v=13'); }
+  60.87% { --u: url('/api/preferencia/tema-claro?v=14'); }
+  65.22% { --u: url('/api/preferencia/tema-claro?v=15'); }
+  69.57% { --u: url('/api/preferencia/tema-claro?v=16'); }
+  73.91% { --u: url('/api/preferencia/tema-claro?v=17'); }
+  78.26% { --u: url('/api/preferencia/tema-claro?v=18'); }
+  82.61% { --u: url('/api/preferencia/tema-claro?v=19'); }
+  86.96% { --u: url('/api/preferencia/tema-claro?v=20'); }
+  91.30% { --u: url('/api/preferencia/tema-claro?v=21'); }
+  95.65% { --u: url('/api/preferencia/tema-claro?v=22'); }
+  100.00% { --u: url('/api/preferencia/tema-claro?v=23'); }
+}

@@ -1,0 +1,135 @@
+---
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+import { site, direccionCompleta } from '../config/site.ts';
+import { whatsappUrl, mensajes } from '../lib/whatsapp.ts';
+
+const { lat, lon } = site.geo;
+const d = 0.0075;
+const bbox = [lon - d * 1.6, lat - d, lon + d * 1.6, lat + d].map((n) => n.toFixed(5)).join('%2C');
+const mapa = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat}%2C${lon}`;
+const mapaGrande = `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`;
+
+const acciones = [
+  { texto: 'Confirmar pedido para mañana', detalle: 'Antes de las 18:00', mensaje: mensajes.manana, principal: true },
+  { texto: 'Consultar disponibilidad', detalle: 'Piezas y volúmenes', mensaje: mensajes.general, principal: false },
+  { texto: 'Solicitar degustación', detalle: 'Para tu equipo de cocina', mensaje: mensajes.muestra, principal: false },
+  { texto: 'Quiero ser distribuidor', detalle: 'Durango y alrededores', mensaje: mensajes.distribuidor, principal: false },
+];
+---
+<section id="contacto" class="seccion contacto" aria-labelledby="contacto-titulo">
+  <div class="envoltura contacto__rejilla">
+    <div class="contacto__info">
+      <header class="revelar">
+        <p class="overline">Contacto　/　WhatsApp Business</p>
+        <h2 id="contacto-titulo">Tu pan de mañana empieza con un mensaje hoy</h2>
+        <p class="contacto__bajada">Sin formularios ni registros: escríbenos y te respondemos en la misma conversación con disponibilidad y propuesta para tu negocio.</p>
+      </header>
+
+      <ul class="acciones revelar" role="list">
+        {acciones.map((a) => (
+          <li>
+            <a class={`accion ${a.principal ? 'accion--principal' : ''}`} href={whatsappUrl(a.mensaje)} rel="noopener" target="_blank">
+              <Icono nombre="whatsapp" clase="accion__icono" />
+              <span class="accion__texto"><strong>{a.texto}</strong><span>{a.detalle}</span></span>
+              <Icono nombre="flecha" clase="accion__flecha" />
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <address class="nap revelar">
+        <p class="nap__nombre"><strong>{site.nombre}</strong> · Taller de pan en Durango, México</p>
+        <p><Icono nombre="mapa" /><span>{direccionCompleta}</span></p>
+        <p><Icono nombre="whatsapp" /><a href={whatsappUrl()} rel="noopener" target="_blank">{site.telefonoVisible}</a></p>
+        <p><Icono nombre="correo" /><a href={`mailto:${site.correo}`}>{site.correo}</a></p>
+        <p><Icono nombre="reloj" /><span>Pedidos: {site.operacion.dias}, con corte a las <span class="mono">18:00</span>. Sin venta de mostrador.</span></p>
+      </address>
+    </div>
+
+    <div class="contacto__mapa revelar revelar--tarde">
+      <div class="mapa">
+        <iframe
+          title={`Mapa de la ubicación de ${site.nombre} en Durango (OpenStreetMap)`}
+          src={mapa}
+          loading="lazy"
+          referrerpolicy="no-referrer"
+          width="600" height="520"
+        ></iframe>
+        <div class="mapa__ficha">
+          <Logo tamano={56} clase="mapa__logo" />
+          <div>
+            <p class="mapa__nombre">María Sabina Panadería</p>
+            <p class="mono">{lat.toFixed(4)}° N · {Math.abs(lon).toFixed(4)}° O</p>
+          </div>
+        </div>
+      </div>
+      <a class="mapa__enlace" href={mapaGrande} rel="noopener" target="_blank">Abrir en OpenStreetMap <Icono nombre="flecha" /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contacto { background: var(--bg); }
+  .contacto__rejilla { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .contacto__info { display: grid; gap: 2rem; }
+  .contacto__info header { display: grid; gap: 1.1rem; }
+  .contacto__bajada { color: var(--ink-soft); font-size: 1.1rem; }
+
+  .acciones { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+  .accion {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center;
+    padding: 1rem 1.15rem; border-radius: var(--radius-lg); text-decoration: none;
+    border: 1px solid var(--line); background: var(--surface);
+    transition: transform .5s var(--ease-out), background-color .4s, border-color .4s, color .4s;
+  }
+  .accion:hover { transform: translateX(6px); border-color: var(--cta); }
+  .accion :global(.accion__icono) { width: 1.6rem; height: 1.6rem; color: var(--cta); }
+  :global(:root:has(#tema-oscuro:checked)) .accion :global(.accion__icono) { color: #8FC49D; }
+  .accion :global(.accion__flecha) { width: 1.2rem; height: 1.2rem; transition: transform .5s var(--ease-out); }
+  .accion:hover :global(.accion__flecha) { transform: translateX(4px); }
+  .accion__texto { display: grid; gap: .1rem; }
+  .accion__texto strong { font-size: 1.02rem; }
+  .accion__texto span { font-size: .85rem; color: var(--muted); }
+  .accion--principal { background: var(--cta); border-color: var(--cta); color: #fff; }
+  .accion--principal :global(.accion__icono) { color: #fff !important; }
+  .accion--principal .accion__texto span { color: rgb(255 255 255 / .85); }
+  .accion--principal:hover { background: var(--cta-hover); box-shadow: 0 18px 36px -18px rgb(47 82 56 / .8); }
+
+  .nap { font-style: normal; display: grid; gap: .65rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: .95rem; color: var(--ink-soft); }
+  .nap p { display: flex; gap: .7rem; align-items: flex-start; }
+  .nap :global(svg) { width: 1.15rem; height: 1.15rem; flex: none; margin-top: .2rem; color: var(--muted); }
+  .nap__nombre { color: var(--ink); }
+
+  .contacto__mapa { position: sticky; top: 7rem; display: grid; gap: .85rem; }
+  .mapa {
+    position: relative; border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 6 / 5.4;
+    border: 1px solid var(--line); background: var(--surface);
+    box-shadow: 0 40px 80px -40px rgb(28 25 23 / .55);
+  }
+  .mapa iframe {
+    width: 100%; height: calc(100% + 40px); border: 0; display: block;
+    filter: var(--map-filter); transition: filter .8s var(--ease-out);
+  }
+  .mapa::after { /* viñeta para integrar el mapa con la paleta */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    box-shadow: inset 0 0 80px color-mix(in srgb, var(--bg) 55%, transparent);
+  }
+  .mapa__ficha {
+    position: absolute; left: 1rem; bottom: 1rem; z-index: 1; display: flex; gap: .8rem; align-items: center;
+    padding: .7rem 1rem .7rem .7rem; border-radius: 12px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .mapa__ficha :global(.mapa__logo) { width: 3rem; height: 3rem; }
+  .mapa__nombre { font: 700 1rem/1.2 var(--font-display); }
+  .mapa__ficha .mono { font-size: .7rem; color: var(--muted); }
+  .mapa__enlace { justify-self: end; display: inline-flex; gap: .4rem; align-items: center; font-size: .9rem; font-weight: 600; min-height: 2.75rem; }
+  .mapa__enlace :global(svg) { width: 1rem; }
+
+  @media (max-width: 900px) {
+    .contacto__rejilla { grid-template-columns: 1fr; }
+    .contacto__mapa { position: static; }
+    .mapa { aspect-ratio: 4 / 4.2; }
+  }
+</style>

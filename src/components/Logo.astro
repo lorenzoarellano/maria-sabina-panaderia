@@ -1,0 +1,17 @@
+---
+/**
+ * Firma de marca. Claro → logo-principal; oscuro → logo-negativo (archivo propio, nunca invertido).
+ * `variante="camafeo"` usa el retrato recortado + nombre en HTML (para tamaños < 120 px).
+ */
+interface Props { variante?: 'camafeo' | 'completo'; tamano?: number; siempreOscuro?: boolean; clase?: string }
+const { tamano = 52, siempreOscuro = false, clase = '' } = Astro.props;
+const src = (tono: 'principal' | 'negativo') => `/img/logo-${tono}.png`;
+---
+{siempreOscuro ? (
+  <img class={clase} src={src('negativo')} width={tamano} height={tamano} alt="" decoding="async" />
+) : (
+  <>
+    <img class={`logo-claro ${clase}`} src={src('principal')} width={tamano} height={tamano} alt="" decoding="async" />
+    <img class={`logo-oscuro ${clase}`} src={src('negativo')} width={tamano} height={tamano} alt="" decoding="async" loading="lazy" />
+  </>
+)}

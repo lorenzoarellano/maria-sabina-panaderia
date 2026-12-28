@@ -1,23 +1,34 @@
 ---
-import Layout from '../components/Layout.astro';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Catalogo from '../components/Catalogo.astro';
+import Esencia from '../components/Esencia.astro';
+import Proceso from '../components/Proceso.astro';
+import Historia from '../components/Historia.astro';
+import Oficio from '../components/Oficio.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Contacto from '../components/Contacto.astro';
+import { estadoCorte } from '../lib/horario.ts';
+import { grafoPortada } from '../lib/schema.ts';
+
+export const prerender = false;
+
+// Estado del corte calculado en cada petición con la hora de Durango.
+const corte = estadoCorte();
 ---
-<Layout
-  title="María Sabina Panadería | Proveedor B2B de Pan Artesanal en Durango"
-  description="Panadería artesanal B2B y Dark Kitchen para restaurantes y distribuidores en Durango. Brioche, masa madre y roles de canela bajo pedido."
+<Base
+  titulo="Panadería artesanal B2B en Durango | María Sabina Panadería"
+  descripcion="Pan artesanal para restaurantes y distribuidores en Durango: pan salado de diario y especialidades dulces horneadas con leña. Confirma antes de las 18:00 y pide por WhatsApp Business."
+  ruta="/"
+  jsonLd={grafoPortada()}
+  precargarHero
 >
-  <h1>María Sabina Panadería — Esqueleto de Arquitectura (Episodio 1)</h1>
-  <p>
-    Este proyecto implementa la arquitectura base en Astro SSR puro + TypeScript + PostgreSQL
-    antes de aplicar el Design System definitivo en el Episodio 2.
-  </p>
-  <section aria-labelledby="modules-title">
-    <h2 id="modules-title">Módulos del dominio</h2>
-    <ul>
-      <li><code>catalog</code>: Pan salado diario + pan dulce bajo pedido</li>
-      <li><code>orders</code>: Estrategias de precio y máquina de estados</li>
-      <li><code>production</code>: Corte diario 18:00 y hoja de horneado</li>
-      <li><code>remissions</code>: Notas de remisión foliadas</li>
-      <li><code>finances</code>: Control de gastos, ingresos y métricas</li>
-    </ul>
-  </section>
-</Layout>
+  <Hero corte={corte} />
+  <Catalogo />
+  <Esencia />
+  <Proceso corte={corte} />
+  <Historia />
+  <Oficio />
+  <Preguntas />
+  <Contacto />
+</Base>

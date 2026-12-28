@@ -1,0 +1,40 @@
+---
+import Base from './Base.astro';
+import { site } from '../config/site.ts';
+import { grafoLegal } from '../lib/schema.ts';
+
+interface Props { titulo: string; descripcion: string; ruta: string }
+const { titulo, descripcion, ruta } = Astro.props;
+const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${site.legal.actualizado}T12:00:00Z`));
+---
+<Base titulo={`${titulo} | ${site.nombre}`} descripcion={descripcion} ruta={ruta} jsonLd={grafoLegal(titulo, ruta)} tipoOg="article">
+  <article class="legal envoltura">
+    <nav class="migas" aria-label="Ruta de navegación">
+      <ol><li><a href="/">Inicio</a></li><li aria-current="page">{titulo}</li></ol>
+    </nav>
+    <header>
+      <p class="overline">Legal</p>
+      <h1>{titulo}</h1>
+      <p class="legal__fecha">Última actualización: <time datetime={site.legal.actualizado}>{fecha}</time></p>
+    </header>
+    <div class="legal__cuerpo">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal { max-width: 46rem; padding-block: clamp(3rem, 8vw, 6rem); }
+  .migas ol { list-style: none; display: flex; gap: .5rem; padding: 0; margin: 0 0 2.5rem; font-size: .85rem; color: var(--muted); }
+  .migas li + li::before { content: '/'; margin-right: .5rem; opacity: .6; }
+  header { display: grid; gap: 1rem; padding-bottom: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--line); }
+  h1 { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; }
+  .legal__fecha { color: var(--muted); font-size: .9rem; }
+  .legal__cuerpo { display: grid; gap: 1.1rem; color: var(--ink-soft); }
+  .legal__cuerpo :global(h2) { font-size: 1.45rem; margin-top: 1.75rem; color: var(--ink); }
+  .legal__cuerpo :global(ul) { margin: 0; padding-left: 1.25rem; display: grid; gap: .4rem; }
+  .legal__cuerpo :global(table) { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .legal__cuerpo :global(th), .legal__cuerpo :global(td) { text-align: left; padding: .7rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .legal__cuerpo :global(th) { color: var(--ink); font-weight: 600; }
+  .legal__cuerpo :global(.nota) { padding: 1rem 1.2rem; border-left: 2px solid var(--muted); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
+</style>

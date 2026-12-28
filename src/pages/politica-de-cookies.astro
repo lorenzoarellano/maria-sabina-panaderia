@@ -1,0 +1,29 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site } from '../config/site.ts';
+export const prerender = false;
+---
+<Legal
+  titulo="Aviso de cookies"
+  descripcion="Qué cookies usa el sitio de María Sabina Panadería: solo cookies técnicas propias, sin analítica ni publicidad."
+  ruta="/politica-de-cookies"
+>
+  <p>Una cookie es un pequeño archivo que el sitio guarda en tu navegador. En {site.nombre} usamos las mínimas indispensables: <strong>no usamos cookies de analítica, publicidad ni rastreo</strong>, y el sitio no ejecuta JavaScript.</p>
+
+  <h2>Cookies propias</h2>
+  <table>
+    <thead><tr><th scope="col">Nombre</th><th scope="col">Para qué sirve</th><th scope="col">Duración</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">ms_tema</td><td>Recordar si prefieres el modo claro u oscuro.</td><td>1 año</td></tr>
+      <tr><td class="mono">ms_cookies</td><td>Recordar que ya viste este aviso para no mostrarlo de nuevo.</td><td>1 año</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Contenido de terceros</h2>
+  <p>El mapa de la sección de contacto se carga desde <strong>OpenStreetMap</strong> (openstreetmap.org) solo cuando llegas a esa sección. Ese servicio puede recibir datos técnicos de tu conexión, como tu dirección IP, conforme a su propia política de privacidad. Los botones de WhatsApp abren la aplicación de WhatsApp únicamente cuando haces clic.</p>
+
+  <h2>Cómo eliminarlas</h2>
+  <p>Puedes borrar o bloquear las cookies desde la configuración de tu navegador. El sitio seguirá funcionando; solo volverá a mostrarse en modo claro y con este aviso.</p>
+
+  <p>Más detalles en nuestro <a href="/aviso-de-privacidad">aviso de privacidad</a>.</p>
+</Legal>

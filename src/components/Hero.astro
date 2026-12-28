@@ -1,0 +1,235 @@
+---
+import Icono from './Icono.astro';
+import { whatsappUrl, mensajes } from '../lib/whatsapp.ts';
+import type { EstadoCorte } from '../lib/horario.ts';
+
+interface Props { corte: EstadoCorte }
+const { corte } = Astro.props;
+
+// Chispas deterministas (mismo HTML en cada render): salen de las brasas de la foto.
+const brasas = Array.from({ length: 14 }, (_, i) => ({
+  x: (i * 37 + 11) % 100,
+  d: 6 + ((i * 13) % 7),
+  t: -((i * 1.7) % 12),
+  s: 2 + (i % 2),
+  w: ((i * 29) % 60) - 20,
+}));
+---
+<section class="hero" aria-labelledby="hero-titulo">
+  <!-- Escena: estás dentro del horno. Al bajar, el pan se acerca y la página sube como una hoja de papel. -->
+  <div class="hero__escena">
+    <picture class="hero__foto">
+      <source media="(max-width: 760px), (max-width: 1000px) and (orientation: portrait)" type="image/avif" srcset="/img/hero-dentro-movil.avif" width="720" height="1024" />
+      <source media="(max-width: 760px), (max-width: 1000px) and (orientation: portrait)" type="image/webp" srcset="/img/hero-dentro-movil.webp" width="720" height="1024" />
+      <source type="image/avif" srcset="/img/hero-dentro-960.avif 960w, /img/hero-dentro-1344.avif 1344w, /img/hero-dentro-1920.avif 1920w" sizes="max(100vw, 178vh)" />
+      <img
+        src="/img/hero-dentro-1344.webp"
+        srcset="/img/hero-dentro-960.webp 960w, /img/hero-dentro-1344.webp 1344w, /img/hero-dentro-1920.webp 1920w"
+        sizes="max(100vw, 178vh)" width="1920" height="1080"
+        alt="Vista desde dentro de un horno de leña: un panadero acerca una hogaza de masa madre sobre una pala de madera, con brasas de carbón encendidas al frente (imagen editorial conceptual)"
+        fetchpriority="high" decoding="async"
+      />
+    </picture>
+    <div class="hero__velo" aria-hidden="true"></div>
+    <div class="hero__brasas" aria-hidden="true">
+      {brasas.map((b) => <i style={`--x:${b.x}%;--d:${b.d}s;--t:${b.t}s;--s:${b.s}px;--w:${b.w}px`}></i>)}
+    </div>
+
+    <div class="hero__contenido envoltura">
+      <p class="overline hero__overline">Durango, México　/　Pan de oficio</p>
+      <h1 id="hero-titulo">
+        <span class="linea"><span>Pan artesanal</span></span>
+        <span class="linea"><span>para <em>restaurantes</em></span></span>
+        <span class="linea"><span>y distribuidores</span></span>
+        <span class="linea"><span>en Durango</span></span>
+      </h1>
+      <p class="hero__bajada">Dos líneas de pan para tu mesa, del primer servicio a la sobremesa. Horneado con leña cada madrugada, con la calidad y el servicio que tu cocina necesita.</p>
+      <div class="hero__acciones">
+        <a class="boton boton--grande" href={whatsappUrl(mensajes.general)} rel="noopener" target="_blank">
+          <Icono nombre="whatsapp" /> Consultar disponibilidad
+        </a>
+        <a class="hero__secundario" href="#catalogo">Ver nuestro pan <Icono nombre="flecha" /></a>
+      </div>
+    </div>
+
+    <!-- Nota de papel colgada de la pala -->
+    <a class="nota" href={whatsappUrl(corte.abierto ? mensajes.manana : `Hola, quiero apartar pan para el horneado del ${corte.fechaHorneado}. Mi negocio es: `)} rel="noopener" target="_blank">
+      <span class="nota__papel">
+        {corte.abierto ? (
+          <>
+            <span class="nota__titulo">Este pan puede ser tuyo mañana</span>
+            <span class="nota__rotulo">Cierra el horneado en</span>
+            <span class="nota__cuenta mono" style={`--total:${corte.segundos};--dura:${corte.segundos}s`}>
+              <span class="nota__fija">{corte.restante}</span>
+            </span>
+          </>
+        ) : (
+          <>
+            <span class="nota__titulo">El siguiente pan puede ser tuyo</span>
+            <span class="nota__rotulo">Próximo horneado</span>
+            <time class="nota__fecha" datetime={corte.fechaHorneadoISO}>{corte.fechaHorneado}</time>
+          </>
+        )}
+        <span class="nota__accion"><Icono nombre="whatsapp" /> Apartar mi pan</span>
+      </span>
+    </a>
+
+  </div>
+
+  <div class="hero__hoja">
+  <ul class="hero__sellos envoltura" aria-label="Lo que garantizamos">
+    <li><Icono nombre="fuego" /><span><strong>Horno de leña</strong> encendido a las <span class="mono">4:00 AM</span></span></li>
+    <li><Icono nombre="reloj" /><span><strong>Corte claro</strong> a las <span class="mono">18:00</span>, hora de Durango</span></li>
+    <li><Icono nombre="folio" /><span><strong>Remisión foliada</strong> en cada entrega</span></li>
+  </ul>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; background: var(--bg); }
+  .hero__escena {
+    /* Caja de la foto en modo "cover": con ella la nota cuelga siempre del mismo punto de la pala */
+    --alto: max(100svh, 41rem);
+    --ancho: max(100vw, calc(var(--alto) * 1.7778));
+    --izq: calc((100vw - var(--ancho)) * .72);
+    --arriba: calc((var(--alto) - var(--ancho) * .5625) / 2);
+    position: relative; isolation: isolate; overflow: clip; height: var(--alto);
+    display: grid; align-items: center; background: #0B0908; color: var(--ms-parchment);
+  }
+  .hero__foto { position: absolute; z-index: -3; width: 100%; height: 100%; inset: 0; transform-origin: 67% 58%; }
+  .hero__foto img { width: 100%; height: 100%; object-fit: cover; object-position: 68% 40%; }
+  .hero__velo {
+    position: absolute; inset: 0; z-index: -2;
+    background:
+      radial-gradient(46% 38% at 34% 100%, rgb(255 120 40 / .2), transparent 70%),
+      linear-gradient(90deg, rgb(11 9 8 / .82) 0%, rgb(11 9 8 / .62) 34%, transparent 56%);
+  }
+
+  .hero__brasas { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .hero__brasas i {
+    position: absolute; bottom: 8%; left: calc(18% + var(--x) * .4);
+    width: var(--s); height: var(--s); border-radius: 50%;
+    background: #FFB36B; box-shadow: 0 0 6px 2px rgb(255 140 60 / .55);
+    animation: brasa var(--d) linear infinite; animation-delay: var(--t);
+  }
+  @keyframes brasa {
+    0% { transform: translate(0, 0) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    60% { opacity: .6; }
+    100% { transform: translate(var(--w), -62vh) scale(.3); opacity: 0; }
+  }
+
+  .hero__contenido { display: grid; gap: 1.5rem; padding-block: 6rem 12svh; }
+  .hero__contenido > :not(h1) { max-width: 36rem; }
+  .hero__overline { color: var(--ms-kraft); }
+  /* El título se calienta hacia abajo: lo ilumina el fuego */
+  h1 { font-size: clamp(2.6rem, min(5.2vw, 10svh), 5rem); line-height: 1.02; letter-spacing: -.03em; color: var(--ms-parchment); }
+  .linea { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.04em; white-space: nowrap; }
+  .linea > span { display: inline-block; }
+  .linea:nth-child(2) { color: #F6E6CF; }
+  .linea:nth-child(3) { color: #F8D5AC; }
+  .linea:nth-child(4) { color: #FBBE82; }
+  h1 em { font-style: italic; font-weight: 400; }
+  .hero__bajada { font-size: clamp(1.02rem, 1.35vw, 1.15rem); color: #E4D9C9; max-width: 31rem !important; }
+  .hero__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.75rem; }
+  .hero__secundario { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgb(203 181 155 / .6); }
+  .hero__secundario :global(svg) { width: 1.1rem; height: 1.1rem; transition: transform .4s var(--ease-out); }
+  .hero__secundario:hover :global(svg) { transform: translateX(4px); }
+
+  /* Nota colgada: el hilo sale de la esquina de la pala */
+  .nota {
+    --hilo: clamp(1.5rem, 5svh, 3.25rem);
+    position: absolute; width: 16.5rem; padding-top: var(--hilo); text-decoration: none; color: var(--ms-charcoal);
+    left: min(calc(var(--izq) + var(--ancho) * .822 - 3.5rem), calc(100vw - 17.75rem));
+    top: calc(var(--arriba) + var(--ancho) * .5625 * .605);
+    transform-origin: 3.5rem 0;
+  }
+  .nota::before { content: ''; position: absolute; left: 3.5rem; top: 0; width: 1px; height: calc(var(--hilo) + .95rem); background: linear-gradient(#B89A72, #E3CDA8); z-index: 1; }
+  .nota__papel {
+    position: relative; display: grid; gap: .3rem; padding: 1.7rem 1.15rem 1.1rem; background: #F3E9D9; border-radius: 3px;
+    box-shadow: 0 24px 44px -16px rgb(0 0 0 / .85), inset 0 0 34px rgb(200 116 58 / .16);
+    -webkit-mask: radial-gradient(circle .3rem at 3.5rem .95rem, transparent 97%, #000); mask: radial-gradient(circle .3rem at 3.5rem .95rem, transparent 97%, #000);
+  }
+  .nota__titulo { font: 700 1.12rem/1.25 var(--font-display); }
+  .nota__rotulo { margin-top: .45rem; font: 600 .66rem/1.2 var(--font-sans); letter-spacing: .16em; text-transform: uppercase; color: var(--ms-coffee); }
+  .nota__cuenta { font-size: 1.95rem; line-height: 1.15; font-weight: 500; }
+  .nota__fecha { font: 700 1.15rem/1.3 var(--font-display); color: #8A4418; }
+  .nota__accion {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .6rem; min-height: 2.75rem; border-radius: var(--radius);
+    background: var(--ms-botanical); color: #fff; font: 600 .95rem/1 var(--font-sans); transition: background-color .3s;
+  }
+  .nota:hover .nota__accion { background: var(--ms-botanical-hover); }
+  .nota__accion :global(svg) { width: 1.2rem; height: 1.2rem; }
+
+  /* Cuenta regresiva real sin JS: el servidor da los segundos y CSS los descuenta */
+  @supports (width: round(down, 1.5px, 1px)) {
+    .nota__cuenta {
+      --seg: var(--total);
+      --h: round(down, var(--seg) / 3600, 1); --m: round(down, mod(var(--seg), 3600) / 60, 1); --sg: mod(var(--seg), 60);
+      counter-reset: h var(--h) m var(--m) s var(--sg);
+      animation: descontar var(--dura) linear both !important;
+      animation-duration: var(--dura) !important;
+    }
+    .nota__cuenta::after { content: counter(h) ':' counter(m, decimal-leading-zero) ':' counter(s, decimal-leading-zero) / ''; }
+    .nota__fija { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+  @keyframes descontar { from { --seg: var(--total); } to { --seg: 0; } }
+
+  .hero__hoja { position: relative; z-index: 1; background: var(--bg); }
+  .hero__sellos { list-style: none; padding: 2rem 0; margin-block: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; border-bottom: 1px solid var(--line); }
+  .hero__sellos li { display: flex; gap: .75rem; align-items: center; font-size: .92rem; color: var(--ink-soft); }
+  .hero__sellos strong { color: var(--ink); font-weight: 600; }
+  .hero__sellos :global(svg) { width: 1.5rem; height: 1.5rem; flex: none; color: var(--muted); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Entrada: la foto nunca se oculta (es la imagen LCP) */
+    .hero__foto img { animation: asomar 2.2s var(--ease-out) both; transform-origin: 74% 45%; }
+    .linea > span { animation: emerger 1.1s var(--ease-out) both; }
+    .linea:nth-child(2) > span { animation-delay: .08s; }
+    .linea:nth-child(3) > span { animation-delay: .16s; }
+    .linea:nth-child(4) > span { animation-delay: .24s; }
+    .nota { animation: mecer 5.5s var(--ease-smoke) infinite alternate; }
+  }
+  @keyframes asomar { from { transform: scale(1.09); } }
+  @keyframes emerger { from { transform: translateY(105%); } }
+  @keyframes mecer { from { transform: rotate(-1.6deg); } to { transform: rotate(1.4deg); } }
+
+  /* La escena se queda fija mientras el pan se acerca (solo pantallas amplias) */
+  @media (min-width: 1000px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .hero__escena { position: sticky; top: 0; }
+      .hero__hoja { margin-top: 45svh; }
+      .hero__foto { animation: acercar linear both; animation-range: 0 70svh; }
+      .hero__foto.hero__foto { animation-timeline: scroll(root); }
+      .hero__contenido, .hero__velo, .hero__brasas { animation: irse linear both; animation-range: 6svh 40svh; }
+      .hero__contenido.hero__contenido, .hero__velo.hero__velo, .hero__brasas.hero__brasas { animation-timeline: scroll(root); }
+      .nota__papel, .nota::before { animation: irse linear both; animation-range: 6svh 30svh; }
+      .nota__papel.nota__papel, .nota.nota::before { animation-timeline: scroll(root); }
+    }
+  }
+  @keyframes acercar { to { transform: scale(1.7); } }
+  @keyframes irse { to { opacity: 0; visibility: hidden; } }
+
+  /* Tableta horizontal: columna de texto más angosta */
+  @media (max-width: 1080px) and (min-width: 761px) {
+    h1 { font-size: clamp(2.6rem, 5.2vw, 3.6rem); }
+    .hero__contenido > :not(h1) { max-width: 24rem !important; }
+  }
+
+  /* Celular y tableta vertical: foto vertical arriba y texto sobre la piedra oscura */
+  @media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
+    .hero__escena { height: auto; display: block; padding-bottom: 2.5rem; }
+    .hero__foto { inset: 0 0 auto; width: 100%; aspect-ratio: auto; height: 52svh; }
+    .hero__foto img { object-position: 74% 55%; transform-origin: 50% 40%; }
+    .hero__velo { background: linear-gradient(180deg, transparent 0, transparent min(84vw, 25rem), rgb(11 9 8 / .72) min(108vw, 32rem), #0B0908 min(140vw, 41.5rem)); }
+    .hero__brasas i { bottom: auto; top: min(96vw, 28rem); left: calc(4% + var(--x) * .38); }
+    .hero__contenido { padding-block: min(99vw, 29.5rem) 0; gap: 1.15rem; }
+    .hero__overline { letter-spacing: .12em; }
+    h1 { font-size: clamp(2.35rem, 11vw, 3.6rem); }
+    .hero__acciones .boton { flex: 0 1 24rem; }
+    .nota { position: relative; left: auto; top: auto; display: block; width: calc(100% - var(--gutter) * 2); max-width: 24rem; margin: .5rem auto 0; transform-origin: 50% 0; --hilo: 1.75rem; }
+    .nota::before { left: 50%; }
+    .nota__papel { -webkit-mask-image: radial-gradient(circle .3rem at 50% .95rem, transparent 97%, #000); mask-image: radial-gradient(circle .3rem at 50% .95rem, transparent 97%, #000); }
+    .hero__sellos { grid-template-columns: 1fr; gap: .8rem; }
+  }
+</style>

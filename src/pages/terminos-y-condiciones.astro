@@ -1,0 +1,42 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site, direccionCompleta } from '../config/site.ts';
+export const prerender = false;
+---
+<Legal
+  titulo="Términos y condiciones"
+  descripcion="Condiciones de uso del sitio y de los pedidos B2B de María Sabina Panadería en Durango: corte de las 18:00, horneado, entregas y remisiones."
+  ruta="/terminos-y-condiciones"
+>
+  <p>Estos términos regulan el uso del sitio {site.url.replace('https://', '')} y las condiciones generales de los pedidos a <strong>{site.legal.razonSocial}</strong> («{site.nombre}»), con domicilio en {direccionCompleta}.</p>
+
+  <h2>1. Alcance del sitio</h2>
+  <p>El sitio es informativo. Su catálogo describe nuestras líneas de pan y no constituye una oferta con precio ni garantiza disponibilidad en tiempo real. Los pedidos se acuerdan por WhatsApp Business, teléfono o correo.</p>
+
+  <h2>2. Clientes</h2>
+  <p>Atendemos a negocios: restaurantes, cafeterías, hoteles, comedores y distribuidores. Los precios, volúmenes mínimos y condiciones de pago se acuerdan por cliente.</p>
+
+  <h2>3. Corte de pedidos y horneado</h2>
+  <ul>
+    <li>Los pedidos confirmados hasta las <span class="mono">18:00</span> (hora de Durango), inclusive, entran al horneado del día siguiente.</li>
+    <li>Los pedidos confirmados después del corte pasan normalmente al ciclo posterior.</li>
+    <li>El horno arranca a las <span class="mono">4:00 AM</span>. Esta es la hora de horneado, no una hora prometida de reparto; la ventana de entrega se acuerda al confirmar.</li>
+  </ul>
+
+  <h2>4. Cambios y cancelaciones</h2>
+  <p>Puedes modificar o cancelar un pedido antes de que entre a producción. Una vez iniciado el horneado, el pedido no puede cancelarse, ya que la masa y los insumos se preparan específicamente para él.</p>
+
+  <h2>5. Entregas y remisiones</h2>
+  <p>Cada entrega se acompaña de una nota de remisión foliada con formato <span class="mono">REM-AAAAMMDD-NNN</span>. Revisa tu pedido al recibirlo y comunica cualquier diferencia el mismo día para atenderla.</p>
+
+  <h2>6. Pagos</h2>
+  <p>Los pagos se registran contra la remisión correspondiente. Las remisiones pueden quedar pendientes, pagadas parcialmente o liquidadas, según lo acordado con cada cliente.</p>
+
+  <h2>7. Propiedad intelectual</h2>
+  <p>El nombre, logotipo, textos, ilustraciones e imágenes del sitio pertenecen a {site.nombre} o se usan con autorización. Algunas fotografías son imágenes editoriales conceptuales y no documentan instalaciones o productos reales.</p>
+
+  <h2>8. Legislación aplicable</h2>
+  <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Cualquier controversia se resolverá ante los tribunales competentes de Victoria de Durango, Durango.</p>
+
+  <p>¿Dudas? Escríbenos a <a href={`mailto:${site.correo}`}>{site.correo}</a>.</p>
+</Legal>

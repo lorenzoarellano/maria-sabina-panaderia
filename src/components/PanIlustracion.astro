@@ -1,0 +1,193 @@
+---
+/**
+ * Ilustración en clave de linograbado (tinta carbón + café + talla pergamino)
+ * que ocupa el lugar de la fotografía de catálogo mientras se produce.
+ */
+import type { Forma } from '../data/catalogo.ts';
+interface Props { forma: Forma; uid: string }
+const { forma, uid } = Astro.props;
+const h = `h-${uid}`;
+const g = `g-${uid}`;
+---
+<svg class="pan-ilus" id={`ilus-${uid}`} viewBox="0 0 400 300" aria-hidden="true">
+  <defs>
+    <pattern id={h} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#1C1917" stroke-width="2.4" />
+    </pattern>
+    <radialGradient id={g} cx="50%" cy="78%" r="60%">
+      <stop offset="0" stop-color="#C8743A" stop-opacity=".28" />
+      <stop offset="1" stop-color="#1C1917" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="#1C1917" />
+  <rect width="400" height="300" fill={`url(#${g})`} />
+  <!-- superficie de piedra -->
+  <path d="M0 238 Q200 222 400 238 V300 H0Z" fill="#24201D" />
+  <g stroke="#3A332E" stroke-width="1.2" opacity=".9">
+    <path d="M20 256h70M120 266h90M250 254h60M300 274h80M40 284h110" />
+  </g>
+  <!-- espiga decorativa -->
+  <g class="pan-ilus__espiga" stroke="#8C6A4E" stroke-width="2" fill="#6E4E37" opacity=".85">
+    <path d="M338 236 C 346 200, 352 170, 366 132" fill="none" />
+    <path d="M352 178c-10-4-14-12-14-20 9 3 14 11 14 20Zm4-14c8-6 16-6 22-2-6 6-14 6-22 2Zm-8 32c-10-4-14-12-14-20 9 3 14 11 14 20Zm4-14c8-6 16-6 22-2-6 6-14 6-22 2Zm8-34c-9-5-12-13-11-21 8 4 12 12 11 21Zm4-12c8-5 15-4 21 0-6 5-14 5-21 0Z" stroke="none" />
+  </g>
+
+  {forma === 'hogaza' && (
+    <g>
+      <ellipse cx="190" cy="236" rx="128" ry="14" fill="#0E0C0B" opacity=".7" />
+      <path d="M70 214 C 70 140, 130 104, 192 104 C 258 104, 312 142, 312 214 C 312 232, 290 240, 190 240 C 92 240, 70 232, 70 214Z" fill="#8C6A4E" />
+      <path d="M70 214 C 70 232, 92 240, 190 240 C 290 240, 312 232, 312 214 C 280 226, 110 228, 70 214Z" fill="#6E4E37" />
+      <path d="M86 200 C 92 160, 120 128, 160 116 C 120 140, 104 170, 104 206Z" fill={`url(#${h})`} opacity=".55" />
+      <path d="M120 150 C 160 124, 230 120, 270 150" fill="none" stroke="#F5EFE6" stroke-width="7" stroke-linecap="round" />
+      <path d="M126 150 C 166 132, 226 130, 264 150" fill="none" stroke="#1C1917" stroke-width="2" />
+      <path d="M104 186 C 150 168, 236 166, 286 186" fill="none" stroke="#F5EFE6" stroke-width="3" stroke-linecap="round" opacity=".7" stroke-dasharray="2 9" />
+    </g>
+  )}
+
+  {forma === 'baguette' && (
+    <g>
+      {[0, 1, 2].map((i) => (
+        <g transform={`translate(${-10 + i * 18} ${-38 + i * 44}) rotate(-14 200 160)`}>
+          <rect x="44" y="138" width="300" height="46" rx="23" fill={i === 1 ? '#8C6A4E' : '#7A5A40'} />
+          <rect x="44" y="164" width="300" height="20" rx="10" fill="#6E4E37" />
+          {[0, 1, 2, 3, 4].map((k) => (
+            <path d={`M${78 + k * 54} 150 l34 14`} stroke="#F5EFE6" stroke-width="5" stroke-linecap="round" />
+          ))}
+          <rect x="44" y="138" width="300" height="46" rx="23" fill={`url(#${h})`} opacity=".25" />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {forma === 'chapata' && (
+    <g>
+      <ellipse cx="200" cy="232" rx="150" ry="12" fill="#0E0C0B" opacity=".7" />
+      <path d="M62 222 C 56 176, 70 150, 120 146 L 290 142 C 334 142, 346 172, 340 222 C 300 236, 104 236, 62 222Z" fill="#8C6A4E" />
+      <path d="M62 222 C 104 236, 300 236, 340 222 L 338 210 C 290 222, 110 222, 64 210Z" fill="#6E4E37" />
+      <g fill="#F5EFE6" opacity=".85">
+        {Array.from({ length: 34 }, (_, i) => <circle cx={84 + ((i * 47) % 240)} cy={156 + ((i * 23) % 50)} r={1 + (i % 3)} />)}
+      </g>
+      <path d="M80 200 C 140 214, 260 214, 324 196" fill="none" stroke="#1C1917" stroke-width="2" opacity=".6" />
+    </g>
+  )}
+
+  {forma === 'croissant' && (
+    <g>
+      <ellipse cx="200" cy="232" rx="140" ry="12" fill="#0E0C0B" opacity=".7" />
+      <g stroke="#1C1917" stroke-width="2.5">
+        <path d="M64 206 C 70 182, 96 176, 116 190 L 120 220 C 96 226, 70 222, 64 206Z" fill="#7A5A40" />
+        <path d="M110 178 C 124 150, 156 146, 172 168 L 168 224 C 140 228, 116 220, 110 178Z" fill="#8C6A4E" />
+        <path d="M160 156 C 180 120, 226 120, 244 156 L 236 228 C 212 232, 186 232, 166 228Z" fill="#A07A58" />
+        <path d="M232 168 C 248 146, 280 150, 292 178 C 286 220, 262 228, 236 224Z" fill="#8C6A4E" />
+        <path d="M286 190 C 306 176, 332 182, 336 206 C 330 222, 304 226, 282 220Z" fill="#7A5A40" />
+      </g>
+      <path d="M176 150 C 196 140, 214 140, 230 150" stroke="#F5EFE6" stroke-width="4" fill="none" stroke-linecap="round" />
+      <path d="M126 176 C 136 168, 148 166, 158 172M246 170 C 258 164, 272 166, 280 176" stroke="#F5EFE6" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8" />
+    </g>
+  )}
+
+  {forma === 'concha' && (
+    <g>
+      {[[132, 196, 70, '#E9D9BD'], [262, 196, 70, '#6B4530']].map(([cx, cy, r, c]) => (
+        <g>
+          <ellipse cx={cx} cy={Number(cy) + 40} rx={Number(r) + 4} ry="10" fill="#0E0C0B" opacity=".7" />
+          <path d={`M${Number(cx) - Number(r)} ${Number(cy) + 34} C ${Number(cx) - Number(r)} ${Number(cy) - 50}, ${Number(cx) + Number(r)} ${Number(cy) - 50}, ${Number(cx) + Number(r)} ${Number(cy) + 34}Z`} fill={c} />
+          {[0, 1, 2, 3, 4].map((k) => (
+            <path d={`M${cx} ${Number(cy) + 30} Q ${Number(cx) - 60 + k * 30} ${Number(cy) - 40}, ${Number(cx) - 62 + k * 31} ${Number(cy) + 30}`} fill="none" stroke={c === '#E9D9BD' ? '#8C6A4E' : '#F5EFE6'} stroke-width="3" stroke-linecap="round" opacity=".85" />
+          ))}
+          <path d={`M${Number(cx) - Number(r)} ${Number(cy) + 34} H ${Number(cx) + Number(r)}`} stroke="#6E4E37" stroke-width="6" />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {forma === 'oreja' && (
+    <g>
+      <ellipse cx="200" cy="232" rx="110" ry="12" fill="#0E0C0B" opacity=".7" />
+      <path d="M200 226 C 120 226, 96 120, 146 104 C 186 92, 200 140, 200 160 C 200 140, 214 92, 254 104 C 304 120, 280 226, 200 226Z" fill="#A07A58" stroke="#1C1917" stroke-width="3" />
+      <path d="M200 212 C 140 206, 128 132, 156 122 C 180 116, 188 146, 186 170M200 212 C 260 206, 272 132, 244 122 C 220 116, 212 146, 214 170" fill="none" stroke="#F5EFE6" stroke-width="4" stroke-linecap="round" />
+      <path d="M196 206 C 160 198, 152 150, 168 142M204 206 C 240 198, 248 150, 232 142" fill="none" stroke="#6E4E37" stroke-width="3" />
+      <g fill="#F5EFE6">{Array.from({ length: 18 }, (_, i) => <rect x={130 + ((i * 41) % 140)} y={118 + ((i * 29) % 90)} width="3" height="3" transform={`rotate(45 ${130 + ((i * 41) % 140)} ${118 + ((i * 29) % 90)})`} />)}</g>
+    </g>
+  )}
+
+  {forma === 'muerto' && (
+    <g>
+      <ellipse cx="196" cy="234" rx="124" ry="12" fill="#0E0C0B" opacity=".7" />
+      <path d="M78 228 C 78 136, 314 136, 314 228Z" fill="#A07A58" />
+      <path d="M100 198 C 140 170, 250 170, 292 198" fill="none" stroke="#6E4E37" stroke-width="16" stroke-linecap="round" />
+      <path d="M196 140 C 190 170, 192 200, 196 226" fill="none" stroke="#6E4E37" stroke-width="16" stroke-linecap="round" />
+      <path d="M100 198 C 140 170, 250 170, 292 198M196 140 C 190 170, 192 200, 196 226" fill="none" stroke="#F5EFE6" stroke-width="3" stroke-dasharray="10 8" stroke-linecap="round" />
+      <circle cx="196" cy="130" r="17" fill="#8C6A4E" stroke="#1C1917" stroke-width="2" />
+      <g fill="#F5EFE6" opacity=".9">{Array.from({ length: 40 }, (_, i) => <circle cx={100 + ((i * 53) % 192)} cy={168 + ((i * 17) % 56)} r="1.4" />)}</g>
+    </g>
+  )}
+
+  {forma === 'rol' && (
+    <g>
+      {[[140, 180, 66], [270, 188, 56]].map(([cx, cy, r]) => (
+        <g>
+          <ellipse cx={cx} cy={Number(cy) + Number(r) - 6} rx={r} ry="10" fill="#0E0C0B" opacity=".7" />
+          <circle cx={cx} cy={cy} r={r} fill="#8C6A4E" stroke="#1C1917" stroke-width="3" />
+          <path d={`M${cx} ${cy} m0 -6 a6 6 0 1 1 -6 6 a14 14 0 1 1 14 14 a24 24 0 1 1 -24 -24 a34 34 0 1 1 34 34 a${Number(r) - 18} ${Number(r) - 18} 0 1 1 -${Number(r) - 18} -${Number(r) - 18}`} fill="none" stroke="#6E4E37" stroke-width="9" />
+          <path d={`M${cx} ${cy} m0 -6 a6 6 0 1 1 -6 6 a14 14 0 1 1 14 14 a24 24 0 1 1 -24 -24 a34 34 0 1 1 34 34`} fill="none" stroke="#F5EFE6" stroke-width="2.5" opacity=".85" />
+        </g>
+      ))}
+    </g>
+  )}
+
+  {forma === 'beso' && (
+    <g>
+      {[[110, 200], [200, 186], [290, 200], [156, 224], [246, 224]].map(([cx, cy], i) => (
+        <g>
+          <ellipse cx={cx} cy={Number(cy) + 22} rx="44" ry="8" fill="#0E0C0B" opacity=".7" />
+          <path d={`M${Number(cx) - 42} ${Number(cy) + 18} C ${Number(cx) - 42} ${Number(cy) - 34}, ${Number(cx) + 42} ${Number(cy) - 34}, ${Number(cx) + 42} ${Number(cy) + 18}Z`} fill={i % 2 ? '#E9D9BD' : '#F5EFE6'} stroke="#1C1917" stroke-width="2" />
+          <g fill="#8C6A4E" opacity=".6">{[0, 1, 2, 3, 4, 5].map((k) => <circle cx={Number(cx) - 22 + ((k * 17) % 44)} cy={Number(cy) - 4 + ((k * 7) % 16)} r="1.6" />)}</g>
+        </g>
+      ))}
+    </g>
+  )}
+
+  {forma === 'cochinito' && (
+    <g>
+      <ellipse cx="196" cy="234" rx="132" ry="12" fill="#0E0C0B" opacity=".7" />
+      <path d="M86 216 C 70 160, 120 112, 196 112 C 260 112, 300 140, 310 170 L 336 176 C 346 186, 344 206, 330 210 L 306 212 C 298 224, 280 230, 250 230 L 120 230 C 100 230, 90 226, 86 216Z" fill="#6B4530" stroke="#1C1917" stroke-width="3" />
+      <path d="M268 120 L 282 92 L 296 130Z" fill="#6B4530" stroke="#1C1917" stroke-width="3" />
+      <circle cx="292" cy="160" r="5" fill="#1C1917" />
+      <circle cx="334" cy="190" r="3" fill="#1C1917" /><circle cx="324" cy="192" r="3" fill="#1C1917" />
+      <path d="M120 150 C 150 132, 210 128, 250 140" fill="none" stroke="#F5EFE6" stroke-width="4" stroke-linecap="round" opacity=".8" />
+      <path d="M106 200 C 150 214, 240 214, 290 200" fill="none" stroke="#C89A6E" stroke-width="2" stroke-dasharray="4 7" />
+      <path d="M78 186 C 62 180, 60 168, 70 160" fill="none" stroke="#6B4530" stroke-width="5" stroke-linecap="round" />
+    </g>
+  )}
+
+  {forma === 'hojaldre' && (
+    <g>
+      <ellipse cx="200" cy="234" rx="150" ry="12" fill="#0E0C0B" opacity=".7" />
+      <path d="M60 228 L 140 128 L 200 228Z" fill="#A07A58" stroke="#1C1917" stroke-width="3" />
+      {[0, 1, 2, 3].map((k) => <path d={`M${76 + k * 8} ${222 - k * 2} H ${190 - k * 6}`} stroke="#F5EFE6" stroke-width="2" opacity=".75" />)}
+      <rect x="208" y="146" width="132" height="82" rx="6" fill="#8C6A4E" stroke="#1C1917" stroke-width="3" />
+      {[0, 1, 2, 3, 4, 5].map((k) => <path d={`M214 ${156 + k * 12} H 334`} stroke={k % 2 ? '#6E4E37' : '#F5EFE6'} stroke-width="2.5" opacity=".85" />)}
+      <circle cx="274" cy="186" r="14" fill="#6E4E37" stroke="#F5EFE6" stroke-width="2" />
+    </g>
+  )}
+
+  <!-- vapor -->
+  <g class="pan-ilus__vapor" fill="none" stroke="#F5EFE6" stroke-width="3" stroke-linecap="round" opacity=".35">
+    <path d="M170 92 C 160 76, 182 64, 172 46" />
+    <path d="M204 86 C 194 68, 216 58, 206 36" />
+    <path d="M236 94 C 228 80, 246 70, 238 54" />
+  </g>
+</svg>
+
+<style>
+  .pan-ilus { width: 100%; height: 100%; object-fit: cover; }
+  .pan-ilus__vapor path { stroke-dasharray: 60; stroke-dashoffset: 60; animation: vapor 4.8s var(--ease-smoke) infinite; }
+  .pan-ilus__vapor path:nth-child(2) { animation-delay: -1.6s; }
+  .pan-ilus__vapor path:nth-child(3) { animation-delay: -3.2s; }
+  @keyframes vapor {
+    0% { stroke-dashoffset: 60; opacity: 0; transform: translateY(8px); }
+    40% { opacity: 1; }
+    100% { stroke-dashoffset: -60; opacity: 0; transform: translateY(-14px); }
+  }
+</style>

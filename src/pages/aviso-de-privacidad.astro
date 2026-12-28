@@ -1,0 +1,43 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { site, direccionCompleta } from '../config/site.ts';
+export const prerender = false;
+const { legal } = site;
+---
+<Legal
+  titulo="Aviso de privacidad"
+  descripcion="Aviso de privacidad integral de María Sabina Panadería: qué datos personales tratamos, para qué y cómo ejercer tus derechos ARCO."
+  ruta="/aviso-de-privacidad"
+>
+  <p>En cumplimiento de la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP) y su normativa aplicable, te informamos cómo tratamos tus datos personales.</p>
+
+  <h2>1. Responsable</h2>
+  <p><strong>{legal.razonSocial}</strong> («{site.nombre}»), representada por {legal.responsable}, con domicilio en {direccionCompleta}, es responsable del tratamiento de tus datos personales. Contacto: <a href={`mailto:${legal.correoPrivacidad}`}>{legal.correoPrivacidad}</a>.</p>
+
+  <h2>2. Datos que tratamos</h2>
+  <p>Este sitio no tiene formularios ni registro. Solo tratamos los datos que tú nos compartes al escribirnos por WhatsApp Business, teléfono o correo:</p>
+  <ul>
+    <li>Identificación y contacto: nombre, cargo, número de teléfono y correo electrónico.</li>
+    <li>Datos de tu negocio: nombre comercial, domicilio de entrega y, en su caso, datos fiscales para facturación.</li>
+    <li>Datos de tus pedidos: piezas, cantidades, fechas de entrega, remisiones y estado de pago.</li>
+  </ul>
+  <p>No tratamos datos personales sensibles.</p>
+
+  <h2>3. Finalidades</h2>
+  <p><strong>Primarias (necesarias para la relación comercial):</strong> atender tus consultas; cotizar, registrar, hornear y entregar tus pedidos; emitir remisiones foliadas; dar seguimiento a pagos y aclaraciones.</p>
+  <p><strong>Secundarias:</strong> enviarte avisos de temporada o novedades del catálogo. Puedes negarte en cualquier momento escribiendo «No deseo recibir avisos» a nuestro WhatsApp o correo, sin que esto afecte tus pedidos.</p>
+
+  <h2>4. Transferencias</h2>
+  <p>No vendemos ni compartimos tus datos con terceros para fines comerciales. Solo los comunicamos a autoridades cuando una ley lo exige y a proveedores que nos prestan servicios (por ejemplo, mensajería o contabilidad), quienes están obligados a protegerlos.</p>
+
+  <h2>5. Derechos ARCO y revocación</h2>
+  <p>Puedes <strong>acceder</strong>, <strong>rectificar</strong>, <strong>cancelar</strong> u <strong>oponerte</strong> al tratamiento de tus datos, así como revocar tu consentimiento, enviando una solicitud a <a href={`mailto:${legal.correoPrivacidad}`}>{legal.correoPrivacidad}</a> con tu nombre, un medio para responderte, el derecho que deseas ejercer y una copia de tu identificación. Respondemos en un plazo máximo de 20 días hábiles.</p>
+
+  <h2>6. Cookies y mapa</h2>
+  <p>El sitio usa únicamente cookies técnicas propias para recordar tu preferencia de modo claro u oscuro y que ya viste el aviso de cookies. El mapa de contacto lo proporciona OpenStreetMap. Consulta el <a href="/politica-de-cookies">aviso de cookies</a>.</p>
+
+  <h2>7. Cambios a este aviso</h2>
+  <p>Cualquier cambio se publicará en esta misma página con su fecha de actualización.</p>
+
+  <p class="nota">Si consideras que tu derecho a la protección de datos ha sido vulnerado, puedes acudir ante la autoridad competente en materia de protección de datos personales.</p>
+</Legal>

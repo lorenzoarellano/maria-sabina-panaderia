@@ -1,0 +1,140 @@
+---
+import Icono from './Icono.astro';
+import { proceso, folioEjemplo } from '../data/contenido.ts';
+import { whatsappUrl, mensajes } from '../lib/whatsapp.ts';
+import type { EstadoCorte } from '../lib/horario.ts';
+
+interface Props { corte: EstadoCorte }
+const { corte } = Astro.props;
+const iconos = ['reloj', 'fuego', 'folio'] as const;
+---
+<section id="proceso" class="seccion proceso" aria-labelledby="proceso-titulo">
+  <div class="proceso__resplandor" aria-hidden="true"></div>
+  <div class="envoltura">
+    <header class="encabezado revelar">
+      <p class="overline">Proceso　/　Cómo pedir</p>
+      <h2 id="proceso-titulo">Del mensaje de la tarde al pan de la madrugada</h2>
+      <p>Tres pasos con horarios claros en hora de Durango, para que planees tu servicio sin sorpresas.</p>
+    </header>
+
+    <ol class="pasos">
+      {proceso.map((p, i) => (
+        <li class="paso revelar" style={`--i:${i}`}>
+          <div class="paso__marca" aria-hidden="true">
+            <span class="paso__icono"><Icono nombre={iconos[i] ?? 'reloj'} /></span>
+          </div>
+          <p class="paso__numero mono"><span>{p.numero}</span>　/　{p.titulo.toUpperCase()}</p>
+          <h3>{p.titulo}<span class="paso__hora mono">{p.hora}</span></h3>
+          <p class="paso__texto">{p.texto}</p>
+          <p class="paso__detalle">{p.detalle}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="proceso__cierre">
+      <figure class="remision revelar" aria-label="Ejemplo de remisión foliada">
+        <div class="remision__cabecera">
+          <span class="remision__marca">MARÍA SABINA · PANADERÍA</span>
+          <span class="mono">NOTA DE REMISIÓN</span>
+        </div>
+        <p class="remision__folio mono">{folioEjemplo}</p>
+        <dl class="remision__datos mono">
+          <div><dt>Fecha</dt><dd>2026-12-02</dd></div>
+          <div><dt>Horneado</dt><dd>04:00 HRS</dd></div>
+          <div><dt>Líneas</dt><dd>Salado + dulce</dd></div>
+        </dl>
+        <figcaption>Formato <span class="mono">REM-AAAAMMDD-NNN</span>: fecha de entrega y número consecutivo del día.</figcaption>
+      </figure>
+
+      <div class={`reloj revelar revelar--tarde ${corte.abierto ? '' : 'reloj--cerrado'}`}>
+        <p class="overline">Ahora mismo en Durango</p>
+        <p class="reloj__hora mono"><span>{corte.horaLocal}</span> HRS</p>
+        {corte.abierto ? (
+          <p>Aún entras al horneado de mañana. Faltan <strong class="mono">{corte.restante}</strong> para el corte.</p>
+        ) : (
+          <p>El corte de hoy ya cerró. Tu pedido entra al horneado del <strong>{corte.fechaHorneado}</strong>.</p>
+        )}
+        <a class="boton boton--grande" href={whatsappUrl(mensajes.manana)} rel="noopener" target="_blank">
+          <Icono nombre="whatsapp" /> {corte.abierto ? 'Confirmar para mañana' : 'Apartar mi horneado'}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .proceso { background: var(--ms-charcoal); color: var(--ms-parchment); overflow: hidden; isolation: isolate; }
+  :global(:root:has(#tema-oscuro:checked)) .proceso { background: #141210; }
+  .proceso :global(.overline) { color: var(--ms-kraft); }
+  .proceso .encabezado p { color: #D8CBB8; }
+  .proceso__resplandor {
+    position: absolute; inset: auto -10% -40% -10%; height: 80%; z-index: -1;
+    background: radial-gradient(50% 50% at 50% 100%, rgb(200 116 58 / .28), transparent 70%);
+    animation: brasa-viva 7s var(--ease-smoke) infinite alternate;
+  }
+  @keyframes brasa-viva { from { opacity: .55; transform: scale(1); } to { opacity: 1; transform: scale(1.08); } }
+
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.5rem, 3vw, 2.5rem); position: relative; }
+  .pasos::before { /* hilo de fuego que une los pasos */
+    content: ''; position: absolute; top: 1.6rem; left: 1.6rem; right: 1.6rem; height: 1px;
+    background: linear-gradient(90deg, rgb(203 181 155 / .45), rgb(200 116 58 / .9), rgb(203 181 155 / .45));
+    background-size: 200% 100%; animation: recorrer 6s linear infinite;
+  }
+  @keyframes recorrer { to { background-position: -200% 0; } }
+
+  .paso { position: relative; display: grid; gap: .85rem; align-content: start; }
+  .paso__marca { height: 3.2rem; }
+  .paso__icono {
+    display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%;
+    background: var(--ms-charcoal); border: 1px solid rgb(203 181 155 / .45); color: #FFB36B;
+    box-shadow: 0 0 0 6px var(--ms-charcoal), 0 0 24px rgb(200 116 58 / .35);
+  }
+  :global(:root:has(#tema-oscuro:checked)) .paso__icono { background: #141210; box-shadow: 0 0 0 6px #141210, 0 0 24px rgb(200 116 58 / .35); }
+  .paso__icono :global(svg) { width: 1.4rem; height: 1.4rem; }
+  .paso__numero { font-size: .72rem; color: var(--ms-kraft); }
+  .paso__numero span { color: #FFB36B; }
+  .paso h3 { font-weight: 700; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .9rem; color: var(--ms-parchment); }
+  .paso__hora { font-size: .78rem; font-weight: 500; padding: .2rem .55rem; border-radius: 99px; border: 1px solid rgb(203 181 155 / .35); color: var(--ms-kraft); }
+  .paso__texto { font-size: 1.05rem; color: var(--ms-parchment); }
+  .paso__detalle { font-size: .93rem; color: #CDBFAB; }
+
+  .proceso__cierre { margin-top: clamp(3rem, 7vw, 5rem); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: stretch; }
+
+  .remision {
+    margin: 0; padding: 1.75rem 1.75rem 1.5rem; position: relative;
+    background: var(--ms-parchment); color: var(--ms-charcoal); border-radius: 6px;
+    transform: rotate(-1.2deg); transition: transform .8s var(--ease-out);
+    box-shadow: 0 30px 60px -25px rgb(0 0 0 / .7);
+    -webkit-mask: radial-gradient(circle 7px at 50% 0, transparent 98%, #000) 50% 0 / 22px 100% repeat-x;
+    mask: radial-gradient(circle 7px at 50% 0, transparent 98%, #000) 50% 0 / 22px 100% repeat-x;
+  }
+  .remision:hover { transform: rotate(0deg) translateY(-4px); }
+  .remision__cabecera { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; font-size: .7rem; letter-spacing: .14em; color: var(--ms-coffee); padding-bottom: .9rem; border-bottom: 1px dashed var(--ms-coffee-muted); }
+  .remision__marca { font-family: var(--font-display); font-weight: 700; letter-spacing: .08em; color: var(--ms-charcoal); }
+  .remision__folio { font-size: clamp(1.4rem, 3.4vw, 2rem); font-weight: 500; margin: 1.1rem 0; letter-spacing: .06em; }
+  .remision__datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: 0 0 1rem; font-size: .78rem; }
+  .remision__datos dt { color: var(--ms-coffee); font-size: .64rem; text-transform: uppercase; letter-spacing: .12em; }
+  .remision__datos dd { margin: .2rem 0 0; }
+  .remision figcaption { font-size: .85rem; color: #4A3F37; }
+
+  .reloj {
+    display: grid; gap: 1rem; align-content: center; padding: clamp(1.5rem, 4vw, 2.25rem);
+    border: 1px solid rgb(203 181 155 / .25); border-radius: var(--radius-lg);
+    background: rgb(245 239 230 / .04);
+  }
+  .reloj__hora { font-size: clamp(2.8rem, 7vw, 4.2rem); line-height: 1; color: var(--ms-parchment); font-weight: 500; }
+  .reloj__hora span { color: #FFB36B; text-shadow: 0 0 18px rgb(255 140 60 / .22); }
+  .reloj p:not(.overline):not(.reloj__hora) { color: #D8CBB8; }
+  .reloj strong { color: var(--ms-parchment); }
+  .reloj .boton { justify-self: start; }
+
+  @media (max-width: 860px) {
+    .pasos { grid-template-columns: 1fr; gap: 2.5rem; }
+    .pasos::before { top: 1.6rem; bottom: 1.6rem; left: 1.6rem; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, rgb(203 181 155 / .45), rgb(200 116 58 / .9), rgb(203 181 155 / .45)); background-size: 100% 200%; animation-name: recorrer-v; }
+    .paso { padding-left: 4.5rem; }
+    .paso__marca { position: absolute; left: 0; top: 0; }
+    .proceso__cierre { grid-template-columns: 1fr; }
+    .reloj .boton { justify-self: stretch; }
+  }
+  @keyframes recorrer-v { to { background-position: 0 -200%; } }
+</style>

@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import { site } from '../config/site.ts';
+import { leerPreferencias } from '../lib/preferencias.ts';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import AvisoCookies from '../components/AvisoCookies.astro';
+import BotonFlotante from '../components/BotonFlotante.astro';
+
+interface Props {
+  titulo: string;
+  descripcion: string;
+  ruta: string;
+  jsonLd: string;
+  /** Precarga de la imagen LCP (solo portada). */
+  precargarHero?: boolean;
+  tipoOg?: 'website' | 'article';
+}
+
+const { titulo, descripcion, ruta, jsonLd, precargarHero = false, tipoOg = 'website' } = Astro.props;
+const { oscuro, cookiesAceptadas } = leerPreferencias(Astro.cookies);
+const canonica = new URL(ruta, site.url).href;
+const og = `${site.url}/img/og-maria-sabina.jpg`;
+---
+<!doctype html>
+<html lang="es-MX" data-tema-inicial={oscuro ? 'oscuro' : 'claro'}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <link rel="alternate" hreflang="es-MX" href={canonica} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content={oscuro ? '#1C1917' : '#F6EFE4'} />
+    <meta name="color-scheme" content={oscuro ? 'dark' : 'light'} />
+    <meta name="author" content={site.nombre} />
+
+    <!-- Señal local (GEO) -->
+    <meta name="geo.region" content="MX-DUR" />
+    <meta name="geo.placename" content="Victoria de Durango, Durango" />
+    <meta name="geo.position" content={`${site.geo.lat};${site.geo.lon}`} />
+    <meta name="ICBM" content={`${site.geo.lat}, ${site.geo.lon}`} />
+
+    <!-- Open Graph / redes -->
+    <meta property="og:type" content={tipoOg} />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:site_name" content={site.nombre} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonica} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hogaza de masa madre sobre una pala, vista desde dentro del horno de leña de María Sabina Panadería, Durango" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={og} />
+
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="Resumen para modelos de lenguaje" />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    <!-- Rendimiento: solo la fuente del H1 y la imagen LCP. Inter carga después para no competir con la foto. -->
+    <link rel="preload" href="/fonts/libre-baskerville-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {precargarHero && (
+      <>
+      <link rel="preload" as="image" type="image/avif" fetchpriority="high" media="(max-width: 760px), (max-width: 1000px) and (orientation: portrait)" href="/img/hero-dentro-movil.avif" />
+      <link
+        rel="preload"
+        as="image"
+        media="(min-width: 1000.02px), (min-width: 760.02px) and (orientation: landscape)"
+        type="image/avif"
+        fetchpriority="high"
+        imagesrcset="/img/hero-dentro-960.avif 960w, /img/hero-dentro-1344.avif 1344w, /img/hero-dentro-1920.avif 1920w"
+        imagesizes="max(100vw, 178vh)"
+      />
+      </>
+    )}
+
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    <Navbar oscuro={oscuro} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+    <BotonFlotante />
+    {!cookiesAceptadas && <AvisoCookies />}
+    <span class="sumidero sumidero--oscuro" aria-hidden="true"></span>
+    <span class="sumidero sumidero--claro" aria-hidden="true"></span>
+    <span class="sumidero sumidero--cookies" aria-hidden="true"></span>
+  </body>
+</html>

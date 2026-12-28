@@ -1,0 +1,65 @@
+---
+import Icono from './Icono.astro';
+import { preguntas } from '../data/contenido.ts';
+import { whatsappUrl } from '../lib/whatsapp.ts';
+---
+<section id="preguntas" class="seccion faq" aria-labelledby="faq-titulo">
+  <div class="envoltura faq__rejilla">
+    <header class="faq__cabecera revelar">
+      <p class="overline">Preguntas frecuentes</p>
+      <h2 id="faq-titulo">Lo que nos preguntan los chefs antes de su primer pedido</h2>
+      <p>Respuestas cortas y claras. Si tu duda no está aquí, escríbenos: contestamos en la misma conversación.</p>
+      <a class="boton boton--fantasma" href={whatsappUrl('Hola, tengo una duda sobre los pedidos de pan para mi negocio en Durango.')} rel="noopener" target="_blank">
+        <Icono nombre="whatsapp" /> Hacer otra pregunta
+      </a>
+    </header>
+
+    <div class="faq__lista">
+      {preguntas.map((q, i) => (
+        <details class="pregunta revelar" name="faq" open={i === 0}>
+          <summary>
+            <span class="pregunta__num mono">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{q.pregunta}</h3>
+            <span class="pregunta__signo" aria-hidden="true"></span>
+          </summary>
+          <p>{q.respuesta}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__rejilla { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .faq__cabecera { position: sticky; top: 7rem; display: grid; gap: 1.2rem; justify-items: start; }
+  .faq__cabecera p:not(.overline) { color: var(--ink-soft); font-size: 1.08rem; }
+  .faq__lista { border-top: 1px solid var(--line); }
+
+  .pregunta { border-bottom: 1px solid var(--line); }
+  .pregunta summary {
+    list-style: none; cursor: pointer; display: grid; grid-template-columns: auto 1fr auto; gap: 1.1rem; align-items: center;
+    padding: 1.4rem .25rem; transition: color .3s;
+  }
+  .pregunta summary::-webkit-details-marker { display: none; }
+  .pregunta summary:hover h3 { color: var(--muted); }
+  .pregunta h3 { font-size: clamp(1.08rem, 1.8vw, 1.25rem); font-weight: 700; line-height: 1.35; transition: color .3s; }
+  .pregunta__num { font-size: .72rem; color: var(--muted); }
+  .pregunta__signo { position: relative; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1px solid var(--line); }
+  .pregunta__signo::before, .pregunta__signo::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: .7rem; height: 1.5px; background: currentColor;
+    transform: translate(-50%, -50%); transition: transform .5s var(--ease-out);
+  }
+  .pregunta__signo::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .pregunta[open] .pregunta__signo::after { transform: translate(-50%, -50%) rotate(0deg); }
+  .pregunta > p { padding: 0 2.5rem 1.6rem 2.6rem; color: var(--ink-soft); font-size: 1.02rem; max-width: 42rem; }
+
+  /* Apertura animada nativa (navegadores con ::details-content) */
+  .pregunta::details-content { block-size: 0; overflow: clip; transition: block-size .55s var(--ease-out), content-visibility .55s allow-discrete; }
+  .pregunta[open]::details-content { block-size: auto; }
+
+  @media (max-width: 900px) {
+    .faq__rejilla { grid-template-columns: 1fr; }
+    .faq__cabecera { position: static; }
+    .pregunta > p { padding-inline: 0 .5rem; }
+  }
+</style>

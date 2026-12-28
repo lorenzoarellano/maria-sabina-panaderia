@@ -1,0 +1,87 @@
+---
+import Logo from './Logo.astro';
+import { historia } from '../data/contenido.ts';
+---
+<section id="historia" class="seccion historia" aria-labelledby="historia-titulo">
+  <div class="envoltura historia__rejilla">
+    <div class="historia__visual revelar">
+      <figure class="historia__foto">
+        <picture>
+          <source type="image/avif" srcset="/img/mesa-amanecer-640.avif 640w, /img/mesa-amanecer-960.avif 960w, /img/mesa-amanecer-1344.avif 1344w" sizes="(max-width: 900px) 92vw, 560px" />
+          <img
+            src="/img/mesa-amanecer-960.webp"
+            srcset="/img/mesa-amanecer-640.webp 640w, /img/mesa-amanecer-960.webp 960w, /img/mesa-amanecer-1344.webp 1344w"
+            sizes="(max-width: 900px) 92vw, 560px"
+            width="1344" height="756" loading="lazy" decoding="async"
+            alt="Racks de enfriado con hogazas, baguettes, conchas y roles de canela recién horneados al amanecer, junto a un horno de leña (imagen editorial conceptual)"
+          />
+        </picture>
+        <figcaption class="mono">Despacho al amanecer · imagen editorial conceptual</figcaption>
+      </figure>
+      <div class="historia__sello" aria-hidden="true">
+        <Logo tamano={132} clase="historia__camafeo" />
+      </div>
+    </div>
+
+    <div class="historia__texto">
+      <p class="overline revelar">Acerca de　/　Nuestra historia</p>
+      <h2 id="historia-titulo" class="revelar">{historia.titulo}</h2>
+      {historia.parrafos.map((p, i) => <p class={`revelar ${i === 0 ? 'capitular' : ''}`}>{p}</p>)}
+      <ul class="pilares" role="list">
+        {historia.pilares.map((p) => (
+          <li class="revelar"><strong>{p.titulo}</strong><span>{p.texto}</span></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .historia { background: var(--surface); transition: background-color .7s var(--ease-out); }
+  .historia__rejilla { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(2.5rem, 6vw, 5.5rem); align-items: start; }
+
+  .historia__visual { position: sticky; top: 7rem; }
+  .historia__foto { margin: 0; border-radius: var(--radius-lg); overflow: hidden; position: relative; background: var(--ms-charcoal); }
+  .historia__foto img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 30% 50%; filter: saturate(.9) contrast(1.02); }
+  .historia__foto figcaption {
+    position: absolute; left: 1rem; bottom: 1rem; padding: .35rem .6rem; border-radius: 3px;
+    font-size: .66rem; text-transform: uppercase; color: var(--ms-kraft); background: rgb(28 25 23 / .78);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .historia__foto img { animation: deriva linear both; }
+      .historia__foto.historia__foto img { animation-timeline: view(); }
+    }
+  }
+  @keyframes deriva { from { transform: scale(1.15) translateY(-3%); } to { transform: scale(1.02) translateY(3%); } }
+
+  .historia__sello {
+    position: absolute; right: -1.5rem; bottom: -2rem; width: 9.5rem; height: 9.5rem; border-radius: 50%;
+    display: grid; place-items: center; background: var(--bg); border: 1px solid var(--line);
+    box-shadow: 0 20px 40px -20px rgb(28 25 23 / .5);
+    transition: background-color .7s;
+  }
+  .historia__sello :global(.historia__camafeo) { width: 7.2rem; height: 7.2rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .historia__sello { animation: flotar 7s var(--ease-smoke) infinite alternate; }
+  }
+  @keyframes flotar { to { transform: translateY(-10px) rotate(-3deg); } }
+
+  .historia__texto { display: grid; gap: 1.4rem; padding-top: 1rem; }
+  .historia__texto > p:not(.overline) { font-size: 1.1rem; color: var(--ink-soft); line-height: 1.75; }
+  .capitular::first-letter {
+    float: left; font: 700 4.4rem/.8 var(--font-display); margin: .35rem .6rem 0 0; color: var(--muted);
+  }
+  .pilares { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .pilares li { display: grid; gap: .35rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .92rem; color: var(--ink-soft); }
+  .pilares strong { font: 700 1rem/1.3 var(--font-display); color: var(--ink); }
+
+  @media (max-width: 900px) {
+    .historia__rejilla { grid-template-columns: 1fr; }
+    .historia__visual { position: relative; top: 0; margin-right: 1.5rem; }
+    .historia__foto img { aspect-ratio: 4 / 3; }
+    .historia__sello { width: 7.5rem; height: 7.5rem; right: -1.25rem; }
+    .historia__sello :global(.historia__camafeo) { width: 5.6rem; height: 5.6rem; }
+    .pilares { grid-template-columns: 1fr; }
+  }
+</style>

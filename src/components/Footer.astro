@@ -1,0 +1,87 @@
+---
+import Icono from './Icono.astro';
+import Logo from './Logo.astro';
+import { site } from '../config/site.ts';
+import { whatsappUrl } from '../lib/whatsapp.ts';
+
+const enPortada = Astro.url.pathname === '/';
+const base = enPortada ? '' : '/';
+const anio = new Date().getFullYear();
+---
+<footer class="pie">
+  <div class="pie__cta envoltura">
+    <p class="pie__frase">Hornear para tu mesa es nuestro oficio.</p>
+    <a class="boton boton--grande" href={whatsappUrl()} rel="noopener" target="_blank"><Icono nombre="whatsapp" /> Escríbenos por WhatsApp</a>
+  </div>
+
+  <div class="pie__rejilla envoltura">
+    <div class="pie__marca">
+      <Logo variante="completo" tamano={150} siempreOscuro clase="pie__logo" />
+      <p>Panadería artesanal B2B en Durango, México. Pan salado de diario y especialidades dulces para restaurantes, cafeterías, hoteles y distribuidores.</p>
+    </div>
+
+    <nav aria-label="Secciones">
+      <p class="pie__titulo">Sitio</p>
+      <ul>
+        <li><a href={`${base}#catalogo`}>Nuestro pan</a></li>
+        <li><a href={`${base}#proceso`}>Cómo pedir</a></li>
+        <li><a href={`${base}#historia`}>Historia</a></li>
+        <li><a href={`${base}#preguntas`}>Preguntas frecuentes</a></li>
+        <li><a href={`${base}#contacto`}>Contacto</a></li>
+      </ul>
+    </nav>
+
+    <nav aria-label="Legal">
+      <p class="pie__titulo">Legal</p>
+      <ul>
+        <li><a href="/aviso-de-privacidad">Aviso de privacidad</a></li>
+        <li><a href="/politica-de-cookies">Aviso de cookies</a></li>
+        <li><a href="/terminos-y-condiciones">Términos y condiciones</a></li>
+      </ul>
+    </nav>
+
+    <div>
+      <p class="pie__titulo">Contacto</p>
+      <ul>
+        <li><a href={whatsappUrl()} rel="noopener" target="_blank">{site.telefonoVisible}</a></li>
+        <li><a href={`mailto:${site.correo}`}>{site.correo}</a></li>
+        <li>{site.direccion.ciudad}, {site.direccion.estado}</li>
+        <li><label for="tema-oscuro" class="pie__tema"><Icono nombre="luna" /> Modo claro / oscuro</label></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pie__base envoltura">
+    <p>© {anio} {site.legal.razonSocial}. Todos los derechos reservados.</p>
+    <p class="mono">DURANGO, MÉXICO　/　PAN DE OFICIO</p>
+  </div>
+</footer>
+
+<style>
+  .pie { background: #141210; color: #D8CBB8; position: relative; z-index: 1; }
+  .pie a { text-decoration: none; transition: color .3s; }
+  .pie a:hover { color: var(--ms-parchment); text-decoration: underline; }
+  .pie :focus-visible { outline-color: var(--ms-parchment); }
+
+  .pie__cta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;
+    padding-block: clamp(3rem, 7vw, 4.5rem); border-bottom: 1px solid rgb(203 181 155 / .18);
+  }
+  .pie__frase { font: italic 400 clamp(1.7rem, 4vw, 2.8rem)/1.15 var(--font-display); color: var(--ms-parchment); max-width: 22ch; }
+
+  .pie__rejilla { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 2.5rem; padding-block: 3.5rem; }
+  .pie__marca { display: grid; gap: 1.25rem; align-content: start; }
+  .pie__marca :global(.pie__logo) { width: 150px; height: 150px; }
+  .pie__marca p { font-size: .92rem; max-width: 30ch; }
+  .pie__titulo { font: 600 .72rem/1.2 var(--font-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--ms-kraft); margin-bottom: 1rem; }
+  .pie ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; font-size: .93rem; }
+  .pie li a, .pie__tema { display: inline-flex; align-items: center; min-height: 1.9rem; }
+  .pie__tema { gap: .5rem; cursor: pointer; }
+  .pie__tema :global(svg) { width: 1rem; }
+
+  .pie__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding-block: 1.5rem 2rem; border-top: 1px solid rgb(203 181 155 / .18); font-size: .8rem; color: #A89A88; }
+  .pie__base .mono { font-size: .7rem; letter-spacing: .14em; }
+
+  @media (max-width: 900px) { .pie__rejilla { grid-template-columns: 1fr 1fr; } .pie__marca { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .pie__rejilla { grid-template-columns: 1fr; } .pie__cta .boton { width: 100%; } }
+</style>
